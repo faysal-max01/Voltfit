@@ -1,0 +1,3073 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import {
+  Dumbbell,
+  Apple,
+  ShoppingCart,
+  Star,
+  CheckCircle2,
+  Users,
+  Video,
+  ArrowLeft,
+  ChevronRight,
+  Edit3,
+  Trash2,
+  Plus,
+  X,
+  Search,
+  Activity,
+  Copy,
+  Printer,
+  RotateCcw,
+  ShieldCheck,
+  Sparkles,
+  Calendar,
+  Clock,
+  Award,
+  Flame,
+  HeartPulse,
+  Minus,
+  Phone,
+  MapPin,
+  Play,
+  ArrowUpDown,
+  Layers,
+  Check,
+  Send,
+  Globe,
+  MessageSquare,
+  Mail,
+} from 'lucide-react';
+
+// --- HELPER: AVATAR INITIALS ---
+const getInitials = (name) =>
+  (name || 'VF')
+    .split(' ')
+    .map((n) => n[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase();
+
+// --- HELPER: IMAGE WITH GRACEFUL FALLBACK ---
+function SmartImage({
+  src,
+  alt,
+  className = '',
+  fallbackText = 'VF',
+  fallbackGradient = 'from-[#C6FF00] to-[#00F0FF]',
+}) {
+  const [failed, setFailed] = useState(false);
+  if (!src || failed) {
+    return (
+      <div
+        className={`bg-gradient-to-br ${fallbackGradient} flex items-center justify-center text-[#08090C] font-extrabold select-none ${className}`}
+      >
+        <span>{fallbackText}</span>
+      </div>
+    );
+  }
+  return (
+    <img
+      src={src}
+      alt={alt}
+      loading="lazy"
+      onError={() => setFailed(true)}
+      className={`object-cover ${className}`}
+    />
+  );
+}
+
+// --- CURATED PHOTO URLS ---
+const HERO_BG_IMAGE =
+  'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1600&q=80';
+const DIET_BANNER_IMAGE =
+  'https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=1400&q=80';
+
+const TRAINER_IMAGES = {
+  t1: 'https://images.unsplash.com/photo-1567013127542-490d757e51fc?auto=format&fit=crop&w=600&q=80',
+  t2: 'https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=600&q=80',
+  t3: 'https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?auto=format&fit=crop&w=600&q=80',
+  t4: 'https://images.unsplash.com/photo-1594381898411-846e7d193883?auto=format&fit=crop&w=600&q=80',
+  t5: 'https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=600&q=80',
+  t6: 'https://images.unsplash.com/photo-1541534741688-6078c6bfb5c5?auto=format&fit=crop&w=600&q=80',
+  t7: 'https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=600&q=80',
+  t8: 'https://images.unsplash.com/photo-1534367507873-d2d7e24c797f?auto=format&fit=crop&w=600&q=80',
+  t9: 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=600&q=80',
+  t10: 'https://images.unsplash.com/photo-1526506118085-60ce8714f8c5?auto=format&fit=crop&w=600&q=80',
+  t11: 'https://images.unsplash.com/photo-1550345332-09e3ac987658?auto=format&fit=crop&w=600&q=80',
+  t12: 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=600&q=80',
+  t13: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=600&q=80',
+  t14: 'https://images.unsplash.com/photo-1518310383802-640c2de311b2?auto=format&fit=crop&w=600&q=80',
+  t15: 'https://images.unsplash.com/photo-1549719386-74dfcbf7dbed?auto=format&fit=crop&w=600&q=80',
+  t16: 'https://images.unsplash.com/photo-1552674605-db6ffd4facb5?auto=format&fit=crop&w=600&q=80',
+  n1: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=600&q=80',
+  n2: 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=600&q=80',
+  n3: 'https://images.unsplash.com/photo-1594824476967-48c8b964273f?auto=format&fit=crop&w=600&q=80',
+  n4: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=600&q=80',
+  n5: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=600&q=80',
+  n6: 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&w=600&q=80',
+};
+
+const PRODUCT_IMAGES = {
+  pr1: 'https://images.unsplash.com/photo-1593095948071-474c5cc2989d?auto=format&fit=crop&w=600&q=80',
+  pr2: 'https://images.unsplash.com/photo-1517673132405-a56a62b18caf?auto=format&fit=crop&w=600&q=80',
+  pr3: 'https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=600&q=80',
+  pr4: 'https://images.unsplash.com/photo-1590080875515-8a3a8dc5735e?auto=format&fit=crop&w=600&q=80',
+  pr5: 'https://images.unsplash.com/photo-1622484211148-c9b8f39675c8?auto=format&fit=crop&w=600&q=80',
+  pr6: 'https://images.unsplash.com/photo-1579722820308-d74e571900a9?auto=format&fit=crop&w=600&q=80',
+  pr7: 'https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?auto=format&fit=crop&w=600&q=80',
+  pr8: 'https://images.unsplash.com/photo-1598289431512-b97b0917affc?auto=format&fit=crop&w=600&q=80',
+  pr9: 'https://images.unsplash.com/photo-1601925260368-ae2f83cf8b7f?auto=format&fit=crop&w=600&q=80',
+  pr10: 'https://images.unsplash.com/photo-1599058917212-d750089bc07e?auto=format&fit=crop&w=600&q=80',
+  pr11: 'https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=600&q=80',
+  pr12: 'https://images.unsplash.com/photo-1598971639058-fab3c3109a00?auto=format&fit=crop&w=600&q=80',
+};
+
+const MEAL_IMAGES = [
+  'https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=300&q=80',
+  'https://images.unsplash.com/photo-1568702846914-96b305d2aaeb?auto=format&fit=crop&w=300&q=80',
+  'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=300&q=80',
+  'https://images.unsplash.com/photo-1511690656952-34342bb7c2f2?auto=format&fit=crop&w=300&q=80',
+  'https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=300&q=80',
+];
+
+// --- WORKOUT VIDEO LIBRARY ---
+const WORKOUT_VIDEOS = [
+  {
+    id: 'v1',
+    title: '20-Min Full Body Fat Burn (No Equipment)',
+    coach: 'Mehedi Hasan',
+    category: 'HIIT',
+    duration: '20:15',
+    level: 'Beginner',
+    views: '18.4K',
+    thumbnail: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=800&q=80',
+    videoUrl: 'https://www.w3schools.com/html/mov_bbb.mp4',
+    summary: 'High-intensity intervals with 40s work / 20s rest to torch calories at home.',
+  },
+  {
+    id: 'v2',
+    title: 'Upper Body Hypertrophy & Form Cue',
+    coach: 'Rafiq Hasan',
+    category: 'Strength',
+    duration: '28:40',
+    level: 'Intermediate',
+    views: '24.1K',
+    thumbnail: 'https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=800&q=80',
+    videoUrl: 'https://www.w3schools.com/html/mov_bbb.mp4',
+    summary: 'Chest, shoulders, and triceps tempo training with strict control.',
+  },
+  {
+    id: 'v3',
+    title: 'Morning Mobility & Desk Back Relief',
+    coach: 'Nusrat Jahan',
+    category: 'Mobility',
+    duration: '15:10',
+    level: 'All Levels',
+    views: '14.9K',
+    thumbnail: 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=800&q=80',
+    videoUrl: 'https://www.w3schools.com/html/mov_bbb.mp4',
+    summary: 'Hip openers, thoracic extensions, and spinal decompression for office workers.',
+  },
+  {
+    id: 'v4',
+    title: 'Core & Calisthenics Pull Progression',
+    coach: 'Imran Chowdhury',
+    category: 'Calisthenics',
+    duration: '22:05',
+    level: 'Intermediate',
+    views: '11.2K',
+    thumbnail: 'https://images.unsplash.com/photo-1526506118085-60ce8714f8c5?auto=format&fit=crop&w=800&q=80',
+    videoUrl: 'https://www.w3schools.com/html/mov_bbb.mp4',
+    summary: 'Scapular pulls, hollow holds, and anti-rotation ab finishers.',
+  },
+  {
+    id: 'v5',
+    title: 'Low-Impact PCOS & Core Sculpt Flow',
+    coach: 'Sadia Afrin',
+    category: 'Fat Loss',
+    duration: '25:30',
+    level: 'Beginner',
+    views: '31.6K',
+    thumbnail: 'https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=800&q=80',
+    videoUrl: 'https://www.w3schools.com/html/mov_bbb.mp4',
+    summary: 'Joint-friendly strength circuits designed for sustainable metabolic health.',
+  },
+  {
+    id: 'v6',
+    title: 'Boxing Footwork & Stress-Relief Rounds',
+    coach: 'Shakib Mahmud',
+    category: 'Cardio',
+    duration: '19:50',
+    level: 'All Levels',
+    views: '16.0K',
+    thumbnail: 'https://images.unsplash.com/photo-1549719386-74dfcbf7dbed?auto=format&fit=crop&w=800&q=80',
+    videoUrl: 'https://www.w3schools.com/html/mov_bbb.mp4',
+    summary: '3-minute shadowboxing rounds focusing on combinations, guard, and stamina.',
+  },
+];
+
+const TRANSFORMATIONS = [
+  {
+    name: 'Tariq Islam',
+    city: 'Banani, Dhaka',
+    result: '-7.5 kg in 8 Weeks',
+    coach: 'Rafiq Hasan (1-on-1)',
+    quote: 'Weekly form checks and high-protein bangla meal adjustments kept me consistent without starving.',
+    image: 'https://images.unsplash.com/photo-1567013127542-490d757e51fc?auto=format&fit=crop&w=500&q=80',
+  },
+  {
+    name: 'Farhana Yasmin',
+    city: 'Dhanmondi, Dhaka',
+    result: 'PCOS Symptoms Improved',
+    coach: 'Sadia Afrin + Dr. Taslima',
+    quote: 'Having both a trainer and a clinical nutritionist in one place finally gave me real energy.',
+    image: 'https://images.unsplash.com/photo-1594381898411-846e7d193883?auto=format&fit=crop&w=500&q=80',
+  },
+  {
+    name: 'Mahfuz Rahman',
+    city: 'Chattogram',
+    result: '+25 kg Deadlift PR',
+    coach: 'Tanvir Ahmed (Group Call)',
+    quote: 'The group call accountability and structured programming pushed my lifts way past plateaus.',
+    image: 'https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=500&q=80',
+  },
+];
+
+// --- DEFAULT SITE SETTINGS ---
+const DEFAULT_SETTINGS = {
+  brandName: 'VoltFit BD',
+  heroTag: 'Bangladesh’s #1 Fitness & Nutrition Hub',
+  heroTitle: 'Train With Certified Experts. Eat Smart. Transform Faster.',
+  heroSubtitle:
+    '১৬+ সার্টিফায়েড ট্রেইনার ও ৬+ নিউট্রিশনিস্টের সাথে গ্রুপ কল অথবা ওয়ান-টু-ওয়ান সেশন বুক করুন, নিজের পার্সোনালাইজড ডায়েট প্ল্যান তৈরি করুন এবং অথেনটিক ফিটনেস প্রোডাক্ট অর্ডার করুন।',
+  sheetWebhookUrl: '',
+  contactEmail: 'hello@voltfitbd.com',
+  contactPhone: '+880 1700-000000',
+  contactAddress: 'Banani / Shabujbagh, Dhaka, Bangladesh',
+  socials: {
+    facebook: 'https://facebook.com',
+    instagram: 'https://instagram.com',
+    youtube: 'https://youtube.com',
+    whatsapp: 'https://whatsapp.com',
+  },
+};
+
+// --- DEFAULT 16 CERTIFIED TRAINERS & 6 NUTRITIONISTS ---
+const DEFAULT_EXPERTS = [
+  {
+    id: 't1',
+    name: 'Rafiq Hasan',
+    type: 'trainer',
+    title: 'Strength & Hypertrophy Coach',
+    certs: ['ACE-CPT', 'CSCS'],
+    rating: 4.9,
+    reviewsCount: 128,
+    experience: '8 yrs',
+    groupPrice: 1499,
+    oneOnOnePrice: 4999,
+    accent: 'from-[#C6FF00] to-emerald-400',
+    image: TRAINER_IMAGES.t1,
+    bio: 'Specialized in progressive overload, muscle building, and sustainable fat loss for busy professionals.',
+    packages: [
+      { name: 'Starter Group Call', duration: '4 Weeks', price: 1499, features: ['3x Weekly Live Group Call', 'Full Workout PDF', 'WhatsApp Community'] },
+      { name: '1-on-1 Transformation', duration: '8 Weeks', price: 4999, features: ['Dedicated Video Check-in', 'Custom Split & Form Review', '24/7 Direct Support'] },
+    ],
+    reviews: [
+      { client: 'Tariq Islam', rating: 5, text: 'Lost 7 kg in 2 months with Rafiq bhai! Form correction in 1-on-1 sessions was game-changing.' },
+      { client: 'Nabil Ahmed', rating: 5, text: 'Group call energy is amazing and super affordable.' },
+    ],
+  },
+  {
+    id: 't2',
+    name: 'Sadia Afrin',
+    type: 'trainer',
+    title: 'Fat Loss & Female Fitness Coach',
+    certs: ['NASM-CPT', 'PN-L1'],
+    rating: 4.9,
+    reviewsCount: 94,
+    experience: '6 yrs',
+    groupPrice: 1599,
+    oneOnOnePrice: 5499,
+    accent: 'from-pink-400 to-[#C6FF00]',
+    image: TRAINER_IMAGES.t2,
+    bio: 'Helping women build confidence, tone muscle, and recover from postpartum weight gain safely.',
+    packages: [
+      { name: 'Women’s Group Burn', duration: '4 Weeks', price: 1599, features: ['Live Home/Gym Workouts', 'Cycle-Synced Tips', 'Support Group'] },
+      { name: '1-on-1 Glow Up', duration: '8 Weeks', price: 5499, features: ['Weekly 1-on-1 Zoom', 'Custom Meal & Cardio Plan', 'Direct Chat'] },
+    ],
+    reviews: [
+      { client: 'Farhana Yasmin', rating: 5, text: 'Best female coach in Dhaka. Felt comfortable from day one!' },
+    ],
+  },
+  {
+    id: 't3',
+    name: 'Tanvir Ahmed',
+    type: 'trainer',
+    title: 'Powerlifting & Athletic Coach',
+    certs: ['ISSA-CPT', 'USAW-L1'],
+    rating: 4.8,
+    reviewsCount: 76,
+    experience: '7 yrs',
+    groupPrice: 1699,
+    oneOnOnePrice: 5999,
+    accent: 'from-[#00F0FF] to-blue-500',
+    image: TRAINER_IMAGES.t3,
+    bio: 'Competitive lifter focused on squat, bench, deadlift mechanics and explosive athletic power.',
+    packages: [
+      { name: 'Strength Crew', duration: '4 Weeks', price: 1699, features: ['Weekly Group Form Lab', 'Peaking Program', 'Mobility Drills'] },
+      { name: '1-on-1 Meet Prep', duration: '12 Weeks', price: 5999, features: ['Video Technique Breakdown', 'Load Management', 'Priority Support'] },
+    ],
+    reviews: [
+      { client: 'Mahfuz Rahman', rating: 5, text: 'Added 25 kg to my deadlift safely!' },
+    ],
+  },
+  {
+    id: 't4',
+    name: 'Nusrat Jahan',
+    type: 'trainer',
+    title: 'Mobility, Yoga & Core Specialist',
+    certs: ['RYT-500', 'ACE-GFI'],
+    rating: 4.9,
+    reviewsCount: 112,
+    experience: '9 yrs',
+    groupPrice: 1299,
+    oneOnOnePrice: 4499,
+    accent: 'from-violet-400 to-[#00F0FF]',
+    image: TRAINER_IMAGES.t4,
+    bio: 'Blending functional mobility, breathwork, and yoga flows to eliminate back pain and stiffness.',
+    packages: [
+      { name: 'Morning Flow Group', duration: '4 Weeks', price: 1299, features: ['5x Weekly Morning Live', 'Desk-Worker Posture Fixes', 'Recorded Library'] },
+      { name: '1-on-1 Mobility Reset', duration: '6 Weeks', price: 4499, features: ['Pain-Free Movement Audit', 'Personalized Flows', 'Weekly Live Call'] },
+    ],
+    reviews: [
+      { client: 'Samira Haque', rating: 5, text: 'My chronic lower back pain vanished in 3 weeks!' },
+    ],
+  },
+  {
+    id: 't5',
+    name: 'Imran Chowdhury',
+    type: 'trainer',
+    title: 'Calisthenics & Street Workout Coach',
+    certs: ['WCO-L2', 'NASM-CPT'],
+    rating: 4.8,
+    reviewsCount: 64,
+    experience: '5 yrs',
+    groupPrice: 1399,
+    oneOnOnePrice: 4799,
+    accent: 'from-[#C6FF00] to-cyan-400',
+    image: TRAINER_IMAGES.t5,
+    bio: 'Master your bodyweight—pull-ups, muscle-ups, handstands, and lean athletic conditioning.',
+    packages: [
+      { name: 'Bodyweight Squad', duration: '4 Weeks', price: 1399, features: ['Zero-Equipment Routines', 'Live Progressions', 'Skill Drills'] },
+      { name: '1-on-1 Skill Mastery', duration: '8 Weeks', price: 4799, features: ['Custom Skill Roadmap', 'Video Form Feedback', 'Weekly Call'] },
+    ],
+    reviews: [
+      { client: 'Rifat Karim', rating: 5, text: 'Got my first strict muscle-up under Imran!' },
+    ],
+  },
+  {
+    id: 't6',
+    name: 'Mehedi Hasan',
+    type: 'trainer',
+    title: 'HIIT & Conditioning Specialist',
+    certs: ['ACSM-CPT', 'TRX-L2'],
+    rating: 4.7,
+    reviewsCount: 58,
+    experience: '6 yrs',
+    groupPrice: 1299,
+    oneOnOnePrice: 4299,
+    accent: 'from-orange-400 to-[#C6FF00]',
+    image: TRAINER_IMAGES.t6,
+    bio: 'High-energy fat-torching sessions designed for maximum calorie burn in just 40 minutes.',
+    packages: [
+      { name: 'Sweat Club Group', duration: '4 Weeks', price: 1299, features: ['4x Weekly HIIT Live', 'Minimal Gear Needed', 'Weekly Weigh-ins'] },
+      { name: '1-on-1 Shred', duration: '6 Weeks', price: 4299, features: ['Heart-Rate Zone Plan', 'Daily Accountability', 'Weekly Check-in'] },
+    ],
+    reviews: [
+      { client: 'Ashikur Rahman', rating: 5, text: 'Best stamina boost I have ever experienced.' },
+    ],
+  },
+  {
+    id: 't7',
+    name: 'Arifur Rahman',
+    type: 'trainer',
+    title: 'Bodybuilding & Physique Coach',
+    certs: ['IFBB-CPT', 'ISSA'],
+    rating: 4.9,
+    reviewsCount: 83,
+    experience: '10 yrs',
+    groupPrice: 1799,
+    oneOnOnePrice: 6499,
+    accent: 'from-amber-400 to-rose-400',
+    image: TRAINER_IMAGES.t7,
+    bio: 'Symmetry, posing, hypertrophy splits, and contest-ready conditioning.',
+    packages: [
+      { name: 'Aesthetic Group', duration: '4 Weeks', price: 1799, features: ['Hypertrophy Split', 'Live Q&A Weekly', 'Tracking Sheet'] },
+      { name: '1-on-1 Stage Prep', duration: '12 Weeks', price: 6499, features: ['Posing Sessions', 'Peak Week Guidance', 'Daily Check-ins'] },
+    ],
+    reviews: [
+      { client: 'Sajidul Islam', rating: 5, text: 'Incredible attention to muscle detail and recovery.' },
+    ],
+  },
+  {
+    id: 't8',
+    name: 'Kamrul Islam',
+    type: 'trainer',
+    title: 'CrossFit & Functional Coach',
+    certs: ['CF-L2', 'CSCS'],
+    rating: 4.8,
+    reviewsCount: 71,
+    experience: '7 yrs',
+    groupPrice: 1599,
+    oneOnOnePrice: 5299,
+    accent: 'from-cyan-400 to-[#C6FF00]',
+    image: TRAINER_IMAGES.t8,
+    bio: 'Build real-world strength, endurance, and grit through varied functional workouts.',
+    packages: [
+      { name: 'WOD Warriors', duration: '4 Weeks', price: 1599, features: ['Daily WODs', 'Scaling Options', 'Group Leaderboard'] },
+      { name: '1-on-1 Engine Builder', duration: '8 Weeks', price: 5299, features: ['Custom Conditioning', 'Barbell Cycling Tips', 'Weekly Call'] },
+    ],
+    reviews: [
+      { client: 'Nayeem Hossain', rating: 5, text: 'Workouts are challenging yet scaled to my level.' },
+    ],
+  },
+  {
+    id: 't9',
+    name: 'Lamia Tabassum',
+    type: 'trainer',
+    title: 'Pilates & Core Rehab Coach',
+    certs: ['BASI Pilates', 'ACE'],
+    rating: 4.9,
+    reviewsCount: 89,
+    experience: '6 yrs',
+    groupPrice: 1499,
+    oneOnOnePrice: 4999,
+    accent: 'from-fuchsia-400 to-[#00F0FF]',
+    image: TRAINER_IMAGES.t9,
+    bio: 'Low-impact sculpting and deep core stability for posture and joint longevity.',
+    packages: [
+      { name: 'Core Sculpt Group', duration: '4 Weeks', price: 1499, features: ['3x Weekly Mat Live', 'Breathing Mastery', 'Replays'] },
+      { name: '1-on-1 Rehab Care', duration: '8 Weeks', price: 4999, features: ['Injury-Safe Drills', 'Weekly Video Session', 'Chat Support'] },
+    ],
+    reviews: [
+      { client: 'Tasnim Akter', rating: 5, text: 'So gentle on the knees yet makes my core burn!' },
+    ],
+  },
+  {
+    id: 't10',
+    name: 'Shakib Mahmud',
+    type: 'trainer',
+    title: 'Boxing & Combat Conditioning',
+    certs: ['USA Boxing-L1', 'NASM'],
+    rating: 4.8,
+    reviewsCount: 62,
+    experience: '5 yrs',
+    groupPrice: 1499,
+    oneOnOnePrice: 4899,
+    accent: 'from-rose-500 to-orange-400',
+    image: TRAINER_IMAGES.t10,
+    bio: 'Footwork, bag combinations, and fight-night cardio for stress relief and fat loss.',
+    packages: [
+      { name: 'Shadowbox Crew', duration: '4 Weeks', price: 1499, features: ['Live Boxing Drills', 'Footwork Clinics', 'Cardio Finishers'] },
+      { name: '1-on-1 Padwork Online', duration: '8 Weeks', price: 4899, features: ['Stance & Defense Fix', 'Weekly Live Call', 'Conditioning Plan'] },
+    ],
+    reviews: [
+      { client: 'Fahim Uddin', rating: 5, text: 'Best way to destroy stress after office hours!' },
+    ],
+  },
+  {
+    id: 't11',
+    name: 'Jubayer Hossain',
+    type: 'trainer',
+    title: 'Senior & Joint-Safe Coach',
+    certs: ['ACE-SF', 'ACSM'],
+    rating: 4.9,
+    reviewsCount: 47,
+    experience: '11 yrs',
+    groupPrice: 1399,
+    oneOnOnePrice: 4599,
+    accent: 'from-emerald-400 to-teal-300',
+    image: TRAINER_IMAGES.t11,
+    bio: 'Safe strength training, balance, and arthritis-friendly routines for ages 45+.',
+    packages: [
+      { name: 'Active Life Group', duration: '4 Weeks', price: 1399, features: ['Low-Impact Strength', 'Balance Work', 'Pace-Friendly'] },
+      { name: '1-on-1 Longevity', duration: '8 Weeks', price: 4599, features: ['Doctor-Friendly Plan', 'Weekly Family Call', 'Fall Prevention'] },
+    ],
+    reviews: [
+      { client: 'Dr. M. Karim', rating: 5, text: 'My father is 62 and moves better than ever!' },
+    ],
+  },
+  {
+    id: 't12',
+    name: 'Fariha Rahman',
+    type: 'trainer',
+    title: 'Pre/Postnatal Fitness Specialist',
+    certs: ['NASM-CPT', 'PCES'],
+    rating: 5.0,
+    reviewsCount: 53,
+    experience: '6 yrs',
+    groupPrice: 1699,
+    oneOnOnePrice: 5699,
+    accent: 'from-pink-300 to-violet-400',
+    image: TRAINER_IMAGES.t12,
+    bio: 'Evidence-based pelvic floor rehab, diastasis recti healing, and safe maternal strength.',
+    packages: [
+      { name: 'Mom Strong Group', duration: '4 Weeks', price: 1699, features: ['Core Rehab Sessions', 'Q&A Support', 'Gentle Cardio'] },
+      { name: '1-on-1 Recovery', duration: '8 Weeks', price: 5699, features: ['Custom Stage Plan', 'Weekly Video Check', 'WhatsApp Access'] },
+    ],
+    reviews: [
+      { client: 'Raisa Chowdhury', rating: 5, text: 'Truly grateful for Fariha’s safe postnatal guidance.' },
+    ],
+  },
+  {
+    id: 't13',
+    name: 'Zayed Bin Karim',
+    type: 'trainer',
+    title: 'Home Workout & Busy Pro Coach',
+    certs: ['ISSA-CPT', 'PN-L1'],
+    rating: 4.8,
+    reviewsCount: 68,
+    experience: '5 yrs',
+    groupPrice: 1199,
+    oneOnOnePrice: 3999,
+    accent: 'from-[#00F0FF] to-[#C6FF00]',
+    image: TRAINER_IMAGES.t13,
+    bio: 'No gym? No problem. Effective 30-minute dumbbell and bodyweight plans for tight schedules.',
+    packages: [
+      { name: '30-Min Home Squad', duration: '4 Weeks', price: 1199, features: ['Quick Live Workouts', 'Zero Commute', 'Habit Tracker'] },
+      { name: '1-on-1 Executive Fit', duration: '8 Weeks', price: 3999, features: ['Travel-Friendly Plan', 'Weekly Zoom', 'Flexible Scheduling'] },
+    ],
+    reviews: [
+      { client: 'Hasibul Alam', rating: 5, text: 'Fits right into my corporate schedule effortlessly.' },
+    ],
+  },
+  {
+    id: 't14',
+    name: 'Mehnaz Siddiqui',
+    type: 'trainer',
+    title: 'Dance Cardio & Zumba Coach',
+    certs: ['ZIN', 'AFAA-GFI'],
+    rating: 4.9,
+    reviewsCount: 104,
+    experience: '7 yrs',
+    groupPrice: 1199,
+    oneOnOnePrice: 3899,
+    accent: 'from-amber-300 to-pink-400',
+    image: TRAINER_IMAGES.t14,
+    bio: 'Burn 500+ calories smiling with high-energy Bangla & global dance cardio beats.',
+    packages: [
+      { name: 'Party Burn Group', duration: '4 Weeks', price: 1199, features: ['4x Weekly Dance Live', 'Beginner Friendly', 'Replay Access'] },
+      { name: '1-on-1 Fun Fit', duration: '6 Weeks', price: 3899, features: ['Custom Song Mixes', 'Weekly Check-in', 'Stamina Plan'] },
+    ],
+    reviews: [
+      { client: 'Nadia Islam', rating: 5, text: 'Never realized working out could be this joyful!' },
+    ],
+  },
+  {
+    id: 't15',
+    name: 'Ashraf Ali',
+    type: 'trainer',
+    title: 'Kettlebell & Grip Strength Coach',
+    certs: ['SFG-L1', 'CSCS'],
+    rating: 4.7,
+    reviewsCount: 41,
+    experience: '6 yrs',
+    groupPrice: 1399,
+    oneOnOnePrice: 4699,
+    accent: 'from-slate-300 to-[#C6FF00]',
+    image: TRAINER_IMAGES.t15,
+    bio: 'Minimalist power training using kettlebells for ironclad core and conditioning.',
+    packages: [
+      { name: 'KB Grind Group', duration: '4 Weeks', price: 1399, features: ['Swing & Get-Up Labs', '3x Weekly Live', 'Form Clips'] },
+      { name: '1-on-1 Hardstyle', duration: '8 Weeks', price: 4699, features: ['Custom KB Programming', 'Video Review', 'Direct Chat'] },
+    ],
+    reviews: [
+      { client: 'Rakibul Hasan', rating: 5, text: 'One kettlebell changed my entire physique!' },
+    ],
+  },
+  {
+    id: 't16',
+    name: 'Samiul Haque',
+    type: 'trainer',
+    title: 'Marathon & Running Coach',
+    certs: ['RRCA-L1', 'NASM'],
+    rating: 4.8,
+    reviewsCount: 59,
+    experience: '8 yrs',
+    groupPrice: 1299,
+    oneOnOnePrice: 4499,
+    accent: 'from-sky-400 to-emerald-400',
+    image: TRAINER_IMAGES.t16,
+    bio: 'From your first 5K to a sub-4 marathon with injury-free pacing and runner strength.',
+    packages: [
+      { name: 'Runners Club BD', duration: '6 Weeks', price: 1299, features: ['Pacing Strategy', 'Weekly Group Call', 'Strava Feedback'] },
+      { name: '1-on-1 Race Prep', duration: '12 Weeks', price: 4499, features: ['Custom Mileage Plan', 'Fueling Guide', 'Weekly Check-in'] },
+    ],
+    reviews: [
+      { client: 'Tahmidul Karim', rating: 5, text: 'Finished my first half-marathon pain-free!' },
+    ],
+  },
+  // --- 6 CERTIFIED NUTRITIONISTS ---
+  {
+    id: 'n1',
+    name: 'Dr. Taslima Akter',
+    type: 'nutritionist',
+    title: 'Clinical Dietitian & PCOS Expert',
+    certs: ['RD', 'MSc Nutrition'],
+    rating: 5.0,
+    reviewsCount: 142,
+    experience: '10 yrs',
+    groupPrice: 1499,
+    oneOnOnePrice: 4999,
+    accent: 'from-[#00F0FF] to-emerald-400',
+    image: TRAINER_IMAGES.n1,
+    bio: 'Science-backed Bangladeshi meal plans for PCOS, thyroid balance, and sustainable weight loss.',
+    packages: [
+      { name: 'Hormone Balance Group', duration: '4 Weeks', price: 1499, features: ['Weekly Live Seminar', 'Local Food Chart', 'Recipe eBook'] },
+      { name: '1-on-1 Clinical Care', duration: '8 Weeks', price: 4999, features: ['Blood Report Review', 'Tailored Weekly Menu', 'Direct Doctor Chat'] },
+    ],
+    reviews: [
+      { client: 'Maliha Kabir', rating: 5, text: 'Regulated my PCOS symptoms and lost 6 kg naturally!' },
+    ],
+  },
+  {
+    id: 'n2',
+    name: 'Dr. Mahmudul Hasan',
+    type: 'nutritionist',
+    title: 'Sports Nutritionist & Macro Coach',
+    certs: ['ISSN-CISSN', 'MBBS'],
+    rating: 4.9,
+    reviewsCount: 88,
+    experience: '8 yrs',
+    groupPrice: 1599,
+    oneOnOnePrice: 5499,
+    accent: 'from-[#00F0FF] to-blue-400',
+    image: TRAINER_IMAGES.n2,
+    bio: 'Optimizing protein timing, muscle gain, and fat loss using everyday home-cooked meals.',
+    packages: [
+      { name: 'Macro Mastery Group', duration: '4 Weeks', price: 1599, features: ['Supplement Guide', 'Weekly Q&A Call', 'Meal Prep Templates'] },
+      { name: '1-on-1 Athlete Fuel', duration: '8 Weeks', price: 5499, features: ['Custom Macro Cycling', 'Hydration Protocol', 'Weekly Call'] },
+    ],
+    reviews: [
+      { client: 'Rezaul Karim', rating: 5, text: 'No starving, just smart rice & chicken portions!' },
+    ],
+  },
+  {
+    id: 'n3',
+    name: 'Nadia Sultana',
+    type: 'nutritionist',
+    title: 'Weight Loss & Gut Health Expert',
+    certs: ['PN-L2', 'BSc Dietetics'],
+    rating: 4.9,
+    reviewsCount: 106,
+    experience: '7 yrs',
+    groupPrice: 1399,
+    oneOnOnePrice: 4499,
+    accent: 'from-teal-300 to-[#C6FF00]',
+    image: TRAINER_IMAGES.n3,
+    bio: 'Fixing bloating, acidity, and slow metabolism with fiber-rich local nutrition.',
+    packages: [
+      { name: 'Gut Reset Club', duration: '4 Weeks', price: 1399, features: ['Weekly Live Call', 'Acidity-Free Chart', 'Daily Habit Check'] },
+      { name: '1-on-1 Gut Healing', duration: '8 Weeks', price: 4499, features: ['Food Sensitivity Log', 'Personal Menu', 'Direct Support'] },
+    ],
+    reviews: [
+      { client: 'Sadia Islam', rating: 5, text: 'Bloating gone in 10 days! Feel so light and energetic.' },
+    ],
+  },
+  {
+    id: 'n4',
+    name: 'Dr. Shafiqul Alam',
+    type: 'nutritionist',
+    title: 'Diabetes & Heart Health Dietitian',
+    certs: ['CDE', 'MSc Clinical'],
+    rating: 4.9,
+    reviewsCount: 74,
+    experience: '12 yrs',
+    groupPrice: 1599,
+    oneOnOnePrice: 5299,
+    accent: 'from-cyan-300 to-indigo-400',
+    image: TRAINER_IMAGES.n4,
+    bio: 'Managing HbA1c, cholesterol, and blood pressure effectively through balanced diet therapy.',
+    packages: [
+      { name: 'Sugar Control Group', duration: '4 Weeks', price: 1599, features: ['GI Food Lists', 'Weekly Doctor Q&A', 'Family Meal Tips'] },
+      { name: '1-on-1 Medical Diet', duration: '12 Weeks', price: 5299, features: ['Lab Report Tracking', 'Bi-weekly Video Call', 'Prescription Sync'] },
+    ],
+    reviews: [
+      { client: 'Anwar Hossain', rating: 5, text: 'My HbA1c dropped from 8.2 to 6.1 in 3 months!' },
+    ],
+  },
+  {
+    id: 'n5',
+    name: 'Ruma Akhter',
+    type: 'nutritionist',
+    title: 'Vegan & Plant-Based Specialist',
+    certs: ['PN-L1', 'MSc Food Sci'],
+    rating: 4.8,
+    reviewsCount: 52,
+    experience: '5 yrs',
+    groupPrice: 1299,
+    oneOnOnePrice: 4199,
+    accent: 'from-emerald-400 to-[#C6FF00]',
+    image: TRAINER_IMAGES.n5,
+    bio: 'High-protein vegetarian and plant-forward meal plans rich in dal, tofu, seeds, and local greens.',
+    packages: [
+      { name: 'Green Fuel Group', duration: '4 Weeks', price: 1299, features: ['Plant Protein Guide', 'Budget Shopping List', 'Live Cooking Q&A'] },
+      { name: '1-on-1 Plant Power', duration: '8 Weeks', price: 4199, features: ['Iron/B12 Balancing', 'Custom Recipes', 'Weekly Call'] },
+    ],
+    reviews: [
+      { client: 'Priya Das', rating: 5, text: 'Finally hitting 90g protein daily as a vegetarian!' },
+    ],
+  },
+  {
+    id: 'n6',
+    name: 'Dr. Imran Kabir',
+    type: 'nutritionist',
+    title: 'Keto & Intermittent Fasting Coach',
+    certs: ['MD', 'CKN'],
+    rating: 4.8,
+    reviewsCount: 69,
+    experience: '9 yrs',
+    groupPrice: 1499,
+    oneOnOnePrice: 4899,
+    accent: 'from-sky-400 to-violet-400',
+    image: TRAINER_IMAGES.n6,
+    bio: 'Safe low-carb and fasting protocols tailored for busy South Asian lifestyles without fatigue.',
+    packages: [
+      { name: 'Fasting Lab Group', duration: '4 Weeks', price: 1499, features: ['16:8 & 18:6 Guides', 'Electrolyte Tips', 'Live Support'] },
+      { name: '1-on-1 Metabolic Fix', duration: '8 Weeks', price: 4899, features: ['Custom Fasting Window', 'Weekly Doctor Check', 'Refeed Strategy'] },
+    ],
+    reviews: [
+      { client: 'Sohel Rana', rating: 5, text: 'Lost 9 kg with zero brain fog thanks to electrolyte advice.' },
+    ],
+  },
+];
+
+// --- DEFAULT 12 STORE PRODUCTS ---
+const DEFAULT_PRODUCTS = [
+  { id: 'pr1', name: 'Optimum Whey Isolate (2lb)', category: 'Supplements', price: 4650, oldPrice: 5200, badge: 'Bestseller', desc: '24g pure protein per scoop, fast recovery & zero added sugar.', image: PRODUCT_IMAGES.pr1 },
+  { id: 'pr2', name: 'Organic Rolled Oats (1kg)', category: 'Healthy Food', price: 520, oldPrice: 650, badge: 'Fresh Stock', desc: 'High-fiber complex carbs for sustained morning workout energy.', image: PRODUCT_IMAGES.pr2 },
+  { id: 'pr3', name: 'Premium Chia & Flax Mix (500g)', category: 'Healthy Food', price: 680, oldPrice: 790, badge: 'Superfood', desc: 'Rich in Omega-3, fiber & plant protein for smooth digestion.', image: PRODUCT_IMAGES.pr3 },
+  { id: 'pr4', name: 'Natural Peanut Butter (500g)', category: 'Healthy Food', price: 590, oldPrice: 700, badge: 'No Sugar', desc: '100% roasted peanuts with healthy fats and 28g protein/100g.', image: PRODUCT_IMAGES.pr4 },
+  { id: 'pr5', name: 'Raw Multiflora Honey (500g)', category: 'Healthy Food', price: 750, oldPrice: 880, badge: 'Pure BD', desc: 'Unprocessed Sundarban nectar ideal for pre-workout energy.', image: PRODUCT_IMAGES.pr5 },
+  { id: 'pr6', name: 'Micronized Creatine Monohydrate', category: 'Supplements', price: 1850, oldPrice: 2200, badge: 'Lab Tested', desc: 'Enhances strength, power output, and lean muscle volume.', image: PRODUCT_IMAGES.pr6 },
+  { id: 'pr7', name: 'Adjustable Dumbbell Set (20kg)', category: 'Fitness Equipment', price: 4200, oldPrice: 4900, badge: 'Home Gym', desc: 'Space-saving cast iron plates with anti-slip rubber grip.', image: PRODUCT_IMAGES.pr7 },
+  { id: 'pr8', name: 'Heavy Resistance Band Set (5x)', category: 'Fitness Equipment', price: 1150, oldPrice: 1450, badge: 'Top Rated', desc: 'Durable latex bands from 10lb to 50lb with door anchor.', image: PRODUCT_IMAGES.pr8 },
+  { id: 'pr9', name: 'Pro TPE Yoga Mat (8mm)', category: 'Fitness Equipment', price: 1450, oldPrice: 1750, badge: 'Non-Slip', desc: 'Extra-cushioned eco-friendly mat with carry strap included.', image: PRODUCT_IMAGES.pr9 },
+  { id: 'pr10', name: 'Jump Rope Speed Cable', category: 'Fitness Equipment', price: 490, oldPrice: 650, badge: 'Cardio', desc: 'Ball-bearing aluminum handles for smooth double-unders.', image: PRODUCT_IMAGES.pr10 },
+  { id: 'pr11', name: 'Insulated Steel Shaker (700ml)', category: 'Accessories', price: 890, oldPrice: 1100, badge: 'Leak-Proof', desc: 'BPA-free stainless steel keeps shakes cold for 12 hours.', image: PRODUCT_IMAGES.pr11 },
+  { id: 'pr12', name: 'Ab Roller Wheel + Knee Pad', category: 'Fitness Equipment', price: 780, oldPrice: 950, badge: 'Core', desc: 'Dual-wheel stability design to sculpt rock-solid abs.', image: PRODUCT_IMAGES.pr12 },
+];
+
+export default function App() {
+  // --- PERSISTED STATE ---
+  const [settings, setSettings] = useState(() => {
+    try {
+      const saved = localStorage.getItem('voltfit_settings');
+      return saved ? JSON.parse(saved) : DEFAULT_SETTINGS;
+    } catch {
+      return DEFAULT_SETTINGS;
+    }
+  });
+
+  const [experts, setExperts] = useState(() => {
+    try {
+      const saved = localStorage.getItem('voltfit_experts');
+      return saved ? JSON.parse(saved) : DEFAULT_EXPERTS;
+    } catch {
+      return DEFAULT_EXPERTS;
+    }
+  });
+
+  const [products, setProducts] = useState(() => {
+    try {
+      const saved = localStorage.getItem('voltfit_products');
+      return saved ? JSON.parse(saved) : DEFAULT_PRODUCTS;
+    } catch {
+      return DEFAULT_PRODUCTS;
+    }
+  });
+
+  const [cart, setCart] = useState([]);
+
+  // --- UI STATE ---
+  const [activeView, setActiveView] = useState('home'); // 'home' | 'experts' | 'expert-detail' | 'workouts' | 'diet' | 'store'
+  const [expertFilter, setExpertFilter] = useState('all'); // 'all' | 'trainer' | 'nutritionist'
+  const [expertSearch, setExpertSearch] = useState('');
+  const [expertSort, setExpertSort] = useState('rating'); // 'rating' | 'experience' | 'priceLow'
+  const [selectedExpertId, setSelectedExpertId] = useState(null);
+  const [workoutCategory, setWorkoutCategory] = useState('All');
+  const [activeVideo, setActiveVideo] = useState(null);
+  const [storeCategory, setStoreCategory] = useState('All');
+  const [storeSearch, setStoreSearch] = useState('');
+  const [storeSort, setStoreSort] = useState('featured'); // 'featured' | 'priceLow' | 'priceHigh'
+  const [cartOpen, setCartOpen] = useState(false);
+  const [editMode, setEditMode] = useState(false);
+  const [toast, setToast] = useState(null);
+
+  // Booking Modal State
+  const [bookingModal, setBookingModal] = useState(null); // { expert, sessionType: 'group' | 'oneOnOne' }
+  const [bookingForm, setBookingForm] = useState({ name: '', phone: '', preferredTime: 'Evening (7 PM - 10 PM)', note: '' });
+
+  // Edit Modals State
+  const [editingExpert, setEditingExpert] = useState(null);
+  const [editingProduct, setEditingProduct] = useState(null);
+  const [editingHero, setEditingHero] = useState(false);
+  const [policyModalOpen, setPolicyModalOpen] = useState(false);
+  const [supabaseConfig, setSupabaseConfig] = useState(() => {
+    try {
+      return (
+        JSON.parse(localStorage.getItem('voltfit_supabase_cfg') || 'null') || {
+          url: '',
+          anonKey: '',
+          accessToken: '',
+        }
+      );
+    } catch {
+      return { url: '', anonKey: '', accessToken: '' };
+    }
+  });
+  const [sheetLogsOpen, setSheetLogsOpen] = useState(false);
+  const [sheetLogs, setSheetLogs] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('voltfit_sheet_queue') || '[]');
+    } catch {
+      return [];
+    }
+  });
+
+  // Checkout Form
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [checkoutForm, setCheckoutForm] = useState({ name: '', phone: '', address: '', payment: 'Cash on Delivery' });
+
+  // Home Feedback & Contact Form State
+  const [feedbackForm, setFeedbackForm] = useState({
+    name: '',
+    phoneOrEmail: '',
+    rating: 5,
+    message: '',
+  });
+  const [submittingSheet, setSubmittingSheet] = useState(false);
+
+  // Diet Plan State
+  const [dietInput, setDietInput] = useState({
+    age: 26,
+    gender: 'male',
+    height: 172,
+    weight: 74,
+    activity: 'moderate',
+    goal: 'loss',
+  });
+  const [generatedDiet, setGeneratedDiet] = useState(null);
+
+  // Save to localStorage on change
+  useEffect(() => {
+    try {
+      localStorage.setItem('voltfit_settings', JSON.stringify(settings));
+      localStorage.setItem('voltfit_experts', JSON.stringify(experts));
+      localStorage.setItem('voltfit_products', JSON.stringify(products));
+    } catch {
+      // ignore storage errors
+    }
+  }, [settings, experts, products]);
+
+  const showToast = (msg, type = 'success') => {
+    setToast({ msg, type });
+    setTimeout(() => setToast(null), 3200);
+  };
+
+  // --- GOOGLE SHEETS BACKEND HELPER ---
+  const sendToGoogleSheet = async (payload) => {
+    const record = {
+      ...payload,
+      sheetTab: payload.type === 'feedback' ? 'Feedback' : 'All_Records',
+      timestamp: new Date().toISOString(),
+    };
+    try {
+      const existing = JSON.parse(localStorage.getItem('voltfit_sheet_queue') || '[]');
+      const nextLogs = [record, ...existing].slice(0, 100);
+      localStorage.setItem('voltfit_sheet_queue', JSON.stringify(nextLogs));
+      setSheetLogs(nextLogs);
+    } catch {
+      // ignore localStorage issues
+    }
+
+    const url = (settings.sheetWebhookUrl || '').trim();
+    if (!url) {
+      return { synced: false, reason: 'no_url' };
+    }
+
+    setSubmittingSheet(true);
+    try {
+      await fetch(url, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(record),
+      });
+      return { synced: true };
+    } catch {
+      return { synced: false, reason: 'network_error' };
+    } finally {
+      setSubmittingSheet(false);
+    }
+  };
+
+  const openExpertProfile = (id) => {
+    setSelectedExpertId(id);
+    navigate('expert-detail');
+  };
+
+  const navigate = (view) => {
+    setActiveView(view);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const selectedExpert = useMemo(
+    () => experts.find((e) => e.id === selectedExpertId) || experts[0],
+    [experts, selectedExpertId]
+  );
+
+  const filteredExperts = useMemo(() => {
+    const list = experts.filter((ex) => {
+      const matchType = expertFilter === 'all' || ex.type === expertFilter;
+      const q = expertSearch.trim().toLowerCase();
+      const matchQuery =
+        !q ||
+        ex.name.toLowerCase().includes(q) ||
+        ex.title.toLowerCase().includes(q) ||
+        ex.certs.some((c) => c.toLowerCase().includes(q));
+      return matchType && matchQuery;
+    });
+    const expYears = (s) => parseInt(String(s || '0'), 10) || 0;
+    return [...list].sort((a, b) => {
+      if (expertSort === 'experience') return expYears(b.experience) - expYears(a.experience);
+      if (expertSort === 'priceLow') return (a.groupPrice || 0) - (b.groupPrice || 0);
+      return (b.rating || 0) - (a.rating || 0);
+    });
+  }, [experts, expertFilter, expertSearch, expertSort]);
+
+  const workoutCategories = ['All', 'HIIT', 'Strength', 'Mobility', 'Calisthenics', 'Fat Loss', 'Cardio'];
+  const filteredVideos = useMemo(() => {
+    if (workoutCategory === 'All') return WORKOUT_VIDEOS;
+    return WORKOUT_VIDEOS.filter((v) => v.category === workoutCategory);
+  }, [workoutCategory]);
+
+  const storeCategories = ['All', 'Healthy Food', 'Supplements', 'Fitness Equipment', 'Accessories'];
+  const filteredProducts = useMemo(() => {
+    const q = storeSearch.trim().toLowerCase();
+    const list = products.filter((p) => {
+      const matchCat = storeCategory === 'All' || p.category === storeCategory;
+      const matchQuery = !q || p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q);
+      return matchCat && matchQuery;
+    });
+    if (storeSort === 'priceLow') return [...list].sort((a, b) => a.price - b.price);
+    if (storeSort === 'priceHigh') return [...list].sort((a, b) => b.price - a.price);
+    return list;
+  }, [products, storeCategory, storeSearch, storeSort]);
+
+  // --- CART LOGIC ---
+  const addToCart = (product) => {
+    setCart((prev) => {
+      const exists = prev.find((i) => i.id === product.id);
+      if (exists) return prev.map((i) => (i.id === product.id ? { ...i, qty: i.qty + 1 } : i));
+      return [...prev, { ...product, qty: 1 }];
+    });
+    showToast(`${product.name} কার্টে যোগ করা হয়েছে!`);
+  };
+
+  const updateCartQty = (id, delta) => {
+    setCart((prev) =>
+      prev
+        .map((i) => (i.id === id ? { ...i, qty: i.qty + delta } : i))
+        .filter((i) => i.qty > 0)
+    );
+  };
+
+  const cartTotal = useMemo(() => cart.reduce((sum, i) => sum + i.price * i.qty, 0), [cart]);
+  const cartCount = useMemo(() => cart.reduce((sum, i) => sum + i.qty, 0), [cart]);
+
+  // --- DIET PLAN GENERATOR ---
+  const handleGenerateDiet = (e) => {
+    e.preventDefault();
+    const age = Number(dietInput.age) || 25;
+    const height = Number(dietInput.height) || 170;
+    const weight = Number(dietInput.weight) || 70;
+    const hM = height / 100;
+    const bmi = Number((weight / (hM * hM)).toFixed(1));
+    let bmiLabel = 'Normal Weight';
+    if (bmi < 18.5) bmiLabel = 'Underweight';
+    else if (bmi >= 25 && bmi < 30) bmiLabel = 'Overweight';
+    else if (bmi >= 30) bmiLabel = 'Obese';
+
+    const bmr =
+      dietInput.gender === 'male'
+        ? 10 * weight + 6.25 * height - 5 * age + 5
+        : 10 * weight + 6.25 * height - 5 * age - 161;
+
+    const activityMap = { sedentary: 1.2, light: 1.375, moderate: 1.55, active: 1.725 };
+    let tdee = Math.round(bmr * (activityMap[dietInput.activity] || 1.55));
+    if (dietInput.goal === 'loss') tdee = Math.max(1200, tdee - 450);
+    else if (dietInput.goal === 'gain') tdee = tdee + 350;
+
+    const protein = Math.round((tdee * 0.3) / 4);
+    const carbs = Math.round((tdee * 0.45) / 4);
+    const fats = Math.round((tdee * 0.25) / 9);
+
+    const meals = [
+      {
+        slot: 'Breakfast (সকালের নাস্তা)',
+        time: '7:30 - 8:30 AM',
+        items:
+          dietInput.goal === 'loss'
+            ? '২টি সেদ্ধ ডিম + ১ বাটি ওটস / লাল আটার রুটি + গ্রিন টি'
+            : '৩টি ডিম + ২টি লাল আটার রুটি + ১টি কলা ও বাদাম',
+        calories: Math.round(tdee * 0.24),
+      },
+      {
+        slot: 'Mid-Morning Snack',
+        time: '11:00 AM',
+        items: '১টি আপেল/পেয়ারা + ১০টি কাঠবাদাম + পর্যাপ্ত পানি',
+        calories: Math.round(tdee * 0.1),
+      },
+      {
+        slot: 'Lunch (দুপুরের খাবার)',
+        time: '1:30 - 2:30 PM',
+        items:
+          dietInput.goal === 'loss'
+            ? '১ কাপ লাল চাল/ভাত + গ্রিলড চিকেন/মাছ (১৫০g) + প্রচুর সবজি ও ডাল'
+            : '১.৫ কাপ ভাত + মুরগি/মাছ (১৮০g) + ডাল ও শসা-টমেটো সালাদ',
+        calories: Math.round(tdee * 0.32),
+      },
+      {
+        slot: 'Evening Snack (বিকেলের নাস্তা)',
+        time: '5:30 PM',
+        items: 'ছোলা/মুড়ি বা প্রোটিন শেক + ১ কাপ চিনি ছাড়া চা/কফি',
+        calories: Math.round(tdee * 0.12),
+      },
+      {
+        slot: 'Dinner (রাতের খাবার)',
+        time: '8:30 - 9:30 PM',
+        items: '২টি রুটি/সবজি খিচুড়ি + মাছ বা চিকেন (১৩০g) + সালাদ',
+        calories: Math.round(tdee * 0.22),
+      },
+    ];
+
+    setGeneratedDiet({ bmi, bmiLabel, tdee, protein, carbs, fats, meals });
+    showToast('আপনার পার্সোনালাইজড ডায়েট প্ল্যান তৈরি হয়েছে!');
+  };
+
+  const copyDietPlan = () => {
+    if (!generatedDiet) return;
+    const text = `VoltFit BD Diet Plan\nBMI: ${generatedDiet.bmi} (${generatedDiet.bmiLabel})\nTarget Calories: ${generatedDiet.tdee} kcal\nMacros: Protein ${generatedDiet.protein}g | Carbs ${generatedDiet.carbs}g | Fats ${generatedDiet.fats}g\n\n${generatedDiet.meals
+      .map((m) => `${m.slot} (${m.time}): ${m.items} (~${m.calories} kcal)`)
+      .join('\n')}`;
+    navigator.clipboard?.writeText(text);
+    showToast('ডায়েট প্ল্যান ক্লিপবোর্ডে কপি হয়েছে!');
+  };
+
+  // --- EDIT MODE CRUD ---
+  const saveExpert = () => {
+    if (!editingExpert?.name) return;
+    setExperts((prev) => {
+      const exists = prev.some((e) => e.id === editingExpert.id);
+      if (exists) return prev.map((e) => (e.id === editingExpert.id ? editingExpert : e));
+      return [editingExpert, ...prev];
+    });
+    setEditingExpert(null);
+    showToast('এক্সপার্ট তথ্য সফলভাবে সেভ হয়েছে!');
+  };
+
+  const deleteExpert = (id) => {
+    setExperts((prev) => prev.filter((e) => e.id !== id));
+    if (selectedExpertId === id) navigate('experts');
+    showToast('এক্সপার্ট ডিলিট করা হয়েছে।');
+  };
+
+  const saveProduct = () => {
+    if (!editingProduct?.name) return;
+    setProducts((prev) => {
+      const exists = prev.some((p) => p.id === editingProduct.id);
+      if (exists) return prev.map((p) => (p.id === editingProduct.id ? editingProduct : p));
+      return [editingProduct, ...prev];
+    });
+    setEditingProduct(null);
+    showToast('প্রোডাক্ট সফলভাবে সেভ হয়েছে!');
+  };
+
+  const deleteProduct = (id) => {
+    setProducts((prev) => prev.filter((p) => p.id !== id));
+    showToast('প্রোডাক্ট ডিলিট করা হয়েছে।');
+  };
+
+  const resetAllData = () => {
+    localStorage.removeItem('voltfit_settings');
+    localStorage.removeItem('voltfit_experts');
+    localStorage.removeItem('voltfit_products');
+    setSettings(DEFAULT_SETTINGS);
+    setExperts(DEFAULT_EXPERTS);
+    setProducts(DEFAULT_PRODUCTS);
+    showToast('সব ডিফল্ট ডেটা রিসেট করা হয়েছে!');
+  };
+
+  // Optional shared Supabase CMS sync (falls back gracefully to localStorage)
+  const loadSharedCms = async () => {
+    if (!supabaseConfig.url || !supabaseConfig.anonKey) {
+      showToast('Supabase URL ও Anon Key দিন।', 'error');
+      return;
+    }
+    try {
+      const res = await fetch(
+        `${supabaseConfig.url.replace(/\/$/, '')}/rest/v1/site_cms?id=eq.voltfit_main&select=settings,experts,products`,
+        {
+          headers: {
+            apikey: supabaseConfig.anonKey,
+            Authorization: `Bearer ${supabaseConfig.anonKey}`,
+          },
+        }
+      );
+      if (!res.ok) throw new Error('Failed to fetch CMS');
+      const rows = await res.json();
+      const row = rows?.[0];
+      if (!row) {
+        showToast('site_cms রেকর্ড পাওয়া যায়নি।', 'error');
+        return;
+      }
+      if (row.settings && Object.keys(row.settings).length) {
+        setSettings((prev) => ({ ...prev, ...row.settings }));
+      }
+      if (Array.isArray(row.experts) && row.experts.length) setExperts(row.experts);
+      if (Array.isArray(row.products) && row.products.length) setProducts(row.products);
+      showToast('Shared Supabase CMS থেকে ডেটা লোড হয়েছে!');
+    } catch {
+      showToast('Supabase লোড করতে সমস্যা হয়েছে।', 'error');
+    }
+  };
+
+  const publishSharedCms = async () => {
+    if (!supabaseConfig.url || !supabaseConfig.anonKey || !supabaseConfig.accessToken) {
+      showToast('Publish করার জন্য URL, Anon Key ও Admin Access Token দিন।', 'error');
+      return;
+    }
+    try {
+      const res = await fetch(
+        `${supabaseConfig.url.replace(/\/$/, '')}/rest/v1/site_cms?id=eq.voltfit_main`,
+        {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            apikey: supabaseConfig.anonKey,
+            Authorization: `Bearer ${supabaseConfig.accessToken}`,
+          },
+          body: JSON.stringify({
+            settings,
+            experts,
+            products,
+            updated_at: new Date().toISOString(),
+          }),
+        }
+      );
+      if (!res.ok) throw new Error('Failed to publish CMS');
+      showToast('সব ভিজিটরের জন্য CMS পাবলিশ হয়েছে!');
+    } catch {
+      showToast('CMS পাবলিশ করা যায়নি (Auth token চেক করুন)।', 'error');
+    }
+  };
+
+  const trainerCount = experts.filter((e) => e.type === 'trainer').length;
+  const nutritionistCount = experts.filter((e) => e.type === 'nutritionist').length;
+
+  return (
+    <div className="min-h-screen bg-[#08090C] text-[#F8FAFC] font-sans selection:bg-[#C6FF00] selection:text-[#08090C] relative overflow-x-hidden">
+      {/* CUSTOM ANIMATION STYLES */}
+      <style>{`
+        @keyframes fadeInUp {
+          from { opacity: 0; transform: translateY(20px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes scaleIn {
+          from { opacity: 0; transform: scale(0.95); }
+          to { opacity: 1; transform: scale(1); }
+        }
+        @keyframes floatSlow {
+          0%, 100% { transform: translateY(0px) translateX(0px); }
+          50% { transform: translateY(-18px) translateX(10px); }
+        }
+        @keyframes slideInRight {
+          from { transform: translateX(100%); }
+          to { transform: translateX(0); }
+        }
+        .animate-fade-up { animation: fadeInUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+        .animate-scale-in { animation: scaleIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+        .animate-float-slow { animation: floatSlow 7s ease-in-out infinite; }
+        .animate-slide-right { animation: slideInRight 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+      `}</style>
+
+      {/* Ambient Glow Orbs */}
+      <div className="fixed top-20 -left-32 w-96 h-96 bg-[#C6FF00]/5 blur-3xl rounded-full pointer-events-none animate-float-slow" />
+      <div
+        className="fixed bottom-10 -right-32 w-96 h-96 bg-[#00F0FF]/5 blur-3xl rounded-full pointer-events-none animate-float-slow"
+        style={{ animationDelay: '3s' }}
+      />
+
+      {/* TOAST NOTIFICATION */}
+      {toast && (
+        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-5 py-3.5 rounded-2xl bg-[#111827]/95 border border-[#C6FF00]/40 shadow-2xl shadow-[#C6FF00]/10 backdrop-blur-xl animate-fade-up">
+          <CheckCircle2 className={`w-5 h-5 ${toast.type === 'error' ? 'text-rose-400' : 'text-[#C6FF00]'}`} />
+          <span className="text-sm font-medium text-slate-100">{toast.msg}</span>
+        </div>
+      )}
+
+      {/* ================= NAVBAR ================= */}
+      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#08090C]/80 backdrop-blur-xl">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+          {/* Logo */}
+          <button
+            onClick={() => navigate('home')}
+            className="flex items-center gap-2.5 group shrink-0"
+          >
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#C6FF00] to-[#00F0FF] flex items-center justify-center text-[#08090C] shadow-lg shadow-[#C6FF00]/20 group-hover:scale-105 transition-transform">
+              <Dumbbell className="w-5 h-5 stroke-[2.5]" />
+            </div>
+            <span className="font-extrabold text-lg tracking-tight text-white">
+              {settings.brandName}
+            </span>
+          </button>
+
+          {/* Desktop Navigation */}
+          <nav className="hidden md:flex items-center gap-1 bg-white/5 p-1 rounded-2xl border border-white/10">
+            {[
+              { id: 'home', label: 'Home' },
+              { id: 'experts', label: `Experts (${experts.length})` },
+              { id: 'workouts', label: 'Workouts' },
+              { id: 'diet', label: 'Diet Plan' },
+              { id: 'store', label: 'Store' },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => navigate(tab.id)}
+                className={`px-4 py-1.5 rounded-xl text-sm font-semibold transition-all ${
+                  activeView === tab.id || (tab.id === 'experts' && activeView === 'expert-detail')
+                    ? 'bg-[#C6FF00] text-[#08090C] shadow-md'
+                    : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </nav>
+
+          {/* Right Controls */}
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setEditMode((v) => !v)}
+              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition-all ${
+                editMode
+                  ? 'bg-amber-400 text-[#08090C] border-amber-400 shadow-lg shadow-amber-400/20'
+                  : 'bg-white/5 text-slate-200 border-white/15 hover:border-[#C6FF00]/50'
+              }`}
+              title="Toggle Live Edit Mode"
+            >
+              <Edit3 className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">{editMode ? 'Edit ON' : 'Edit Mode'}</span>
+            </button>
+
+            <button
+              onClick={() => setCartOpen(true)}
+              className="relative p-2.5 rounded-xl bg-white/5 border border-white/15 hover:border-[#C6FF00]/50 transition-all"
+              title="Open Cart"
+            >
+              <ShoppingCart className="w-4 h-4 text-white" />
+              {cartCount > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-[#C6FF00] text-[#08090C] text-[10px] font-extrabold flex items-center justify-center">
+                  {cartCount}
+                </span>
+              )}
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile Nav Bar */}
+        <div className="md:hidden flex items-center gap-1 px-4 pb-2.5 overflow-x-auto">
+          {[
+            { id: 'home', label: 'Home' },
+            { id: 'experts', label: `Experts (${experts.length})` },
+            { id: 'workouts', label: 'Workouts' },
+            { id: 'diet', label: 'Diet Plan' },
+            { id: 'store', label: 'Store' },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => navigate(tab.id)}
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
+                activeView === tab.id || (tab.id === 'experts' && activeView === 'expert-detail')
+                  ? 'bg-[#C6FF00] text-[#08090C]'
+                  : 'bg-white/5 text-slate-300'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      </header>
+
+      {/* EDIT MODE BANNER */}
+      {editMode && (
+        <div className="bg-amber-400/15 border-b border-amber-400/30 py-2 px-4">
+          <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="text-amber-200 font-semibold flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5" /> Live Edit Mode Active — সব পরিবর্তন অটোমেটিক আপনার ব্রাউজারে সেভ হচ্ছে।
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setSheetLogsOpen(true)}
+                className="px-2.5 py-1 rounded-lg bg-white/10 text-white hover:bg-white/20 transition-colors font-semibold"
+              >
+                Sheet Log ({sheetLogs.length})
+              </button>
+              <button
+                onClick={() => setEditingHero(true)}
+                className="px-2.5 py-1 rounded-lg bg-amber-400 text-[#08090C] font-bold"
+              >
+                Edit Hero Text
+              </button>
+              <button
+                onClick={resetAllData}
+                className="px-2.5 py-1 rounded-lg bg-white/10 text-white hover:bg-rose-500/80 transition-colors flex items-center gap-1"
+              >
+                <RotateCcw className="w-3 h-3" /> Reset Default
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ================= MAIN CONTENT ================= */}
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10 relative z-10">
+        {/* ================= VIEW: HOME ================= */}
+        {activeView === 'home' && (
+          <div className="space-y-16 animate-fade-up">
+            {/* Hero Section with Full-Bleed Fitness Photo */}
+            <section className="relative overflow-hidden rounded-3xl border border-white/10 p-8 sm:p-14 shadow-2xl">
+              <img
+                src={HERO_BG_IMAGE}
+                alt="VoltFit BD Gym"
+                className="absolute inset-0 w-full h-full object-cover opacity-35 scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-r from-[#08090C] via-[#08090C]/85 to-[#08090C]/40" />
+              <div className="absolute -top-24 -right-24 w-96 h-96 bg-[#C6FF00]/15 blur-3xl rounded-full pointer-events-none animate-float-slow" />
+              <div className="absolute -bottom-24 -left-24 w-96 h-96 bg-[#00F0FF]/15 blur-3xl rounded-full pointer-events-none animate-float-slow" />
+
+              <div className="relative max-w-3xl space-y-6">
+                <span className="inline-flex items-center gap-2 text-xs font-bold px-3.5 py-1.5 rounded-full bg-[#C6FF00]/15 border border-[#C6FF00]/30 text-[#C6FF00]">
+                  <Flame className="w-3.5 h-3.5" /> {settings.heroTag}
+                </span>
+                <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1] text-white">
+                  {settings.heroTitle}
+                </h1>
+                <p className="text-slate-300 text-sm sm:text-lg leading-relaxed max-w-2xl">
+                  {settings.heroSubtitle}
+                </p>
+
+                <div className="flex flex-wrap gap-3 pt-2">
+                  <button
+                    onClick={() => navigate('experts')}
+                    className="px-6 py-3.5 rounded-2xl bg-[#C6FF00] text-[#08090C] font-extrabold text-sm hover:scale-105 transition-all shadow-lg shadow-[#C6FF00]/20 flex items-center gap-2"
+                  >
+                    <Users className="w-4 h-4" /> Explore Experts
+                  </button>
+                  <button
+                    onClick={() => navigate('diet')}
+                    className="px-6 py-3.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 text-white font-bold text-sm hover:border-[#00F0FF]/60 hover:text-[#00F0FF] transition-all flex items-center gap-2"
+                  >
+                    <Apple className="w-4 h-4" /> Free Diet Plan
+                  </button>
+                  <button
+                    onClick={() => navigate('store')}
+                    className="px-6 py-3.5 rounded-2xl bg-white/5 border border-white/10 text-slate-200 font-bold text-sm hover:bg-white/10 transition-all flex items-center gap-2"
+                  >
+                    <ShoppingCart className="w-4 h-4" /> Visit Store
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            {/* Quick Stats */}
+            <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              {[
+                { label: 'Certified Trainers', value: `${trainerCount}+`, icon: Dumbbell, color: 'text-[#C6FF00]' },
+                { label: 'Nutritionists', value: `${nutritionistCount}+`, icon: HeartPulse, color: 'text-[#00F0FF]' },
+                { label: 'Happy Clients', value: '3,400+', icon: Users, color: 'text-emerald-400' },
+                { label: 'Avg. Rating', value: '4.9/5', icon: Star, color: 'text-amber-400' },
+              ].map((stat, idx) => (
+                <div
+                  key={idx}
+                  className="p-5 rounded-2xl bg-[#111827]/80 border border-white/10 hover:border-white/20 transition-all flex items-center gap-4"
+                >
+                  <div className={`w-12 h-12 rounded-2xl bg-white/5 flex items-center justify-center ${stat.color}`}>
+                    <stat.icon className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <div className="text-2xl font-extrabold text-white">{stat.value}</div>
+                    <div className="text-xs text-slate-400">{stat.label}</div>
+                  </div>
+                </div>
+              ))}
+            </section>
+
+            {/* Featured Experts */}
+            <section className="space-y-6">
+              <div className="flex items-end justify-between gap-4">
+                <div>
+                  <h2 className="text-2xl sm:text-3xl font-extrabold text-white">Featured Experts</h2>
+                  <p className="text-sm text-slate-400 mt-1">যেকোনো কার্ডে ক্লিক করে প্যাকেজ, রিভিউ ও বুকিং অপশন দেখুন।</p>
+                </div>
+                <button
+                  onClick={() => navigate('experts')}
+                  className="text-sm font-bold text-[#C6FF00] hover:underline flex items-center gap-1 shrink-0"
+                >
+                  View All ({experts.length}) <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                {experts.slice(0, 4).map((ex, idx) => (
+                  <div
+                    key={ex.id}
+                    onClick={() => openExpertProfile(ex.id)}
+                    style={{ animationDelay: `${idx * 80}ms` }}
+                    className="group cursor-pointer overflow-hidden rounded-2xl bg-[#111827]/85 border border-white/10 hover:border-[#C6FF00]/60 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl hover:shadow-[#C6FF00]/10 flex flex-col justify-between animate-fade-up"
+                  >
+                    <div>
+                      <div className="relative h-48 overflow-hidden">
+                        <SmartImage
+                          src={ex.image || TRAINER_IMAGES[ex.id]}
+                          alt={ex.name}
+                          fallbackText={getInitials(ex.name)}
+                          fallbackGradient={ex.accent}
+                          className="w-full h-full group-hover:scale-110 transition-transform duration-500"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#111827] via-transparent to-transparent" />
+                        <span
+                          className={`absolute top-3 right-3 text-[11px] font-bold px-2.5 py-1 rounded-full backdrop-blur-md ${
+                            ex.type === 'trainer' ? 'bg-[#C6FF00]/90 text-[#08090C]' : 'bg-[#00F0FF]/90 text-[#08090C]'
+                          }`}
+                        >
+                          {ex.type === 'trainer' ? 'Trainer' : 'Nutritionist'}
+                        </span>
+                      </div>
+                      <div className="p-5 pt-2">
+                        <h3 className="font-bold text-lg text-white group-hover:text-[#C6FF00] transition-colors">
+                          {ex.name}
+                        </h3>
+                        <p className="text-xs text-slate-400 mt-0.5">{ex.title}</p>
+                        <div className="flex items-center gap-1 text-amber-400 text-xs font-bold mt-3">
+                          <Star className="w-3.5 h-3.5 fill-amber-400" /> {ex.rating}{' '}
+                          <span className="text-slate-500 font-normal">({ex.reviewsCount} reviews)</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="px-5 pb-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs">
+                      <span className="text-slate-400">
+                        From <strong className="text-white">৳{ex.groupPrice}</strong>
+                      </span>
+                      <span className="font-bold text-[#C6FF00] flex items-center gap-0.5">
+                        Profile <ChevronRight className="w-3.5 h-3.5" />
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* How It Works (3-Step Flow) */}
+            <section className="rounded-3xl bg-[#111827]/80 border border-white/10 p-6 sm:p-10 space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                <div>
+                  <span className="text-xs font-bold text-[#00F0FF] uppercase tracking-wider">Simple Workflow</span>
+                  <h2 className="text-2xl sm:text-3xl font-extrabold text-white mt-1">How VoltFit BD Works</h2>
+                </div>
+                <p className="text-xs text-slate-400">৩টি সহজ ধাপে আপনার ফিটনেস জার্নি শুরু করুন</p>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                {[
+                  {
+                    step: '01',
+                    title: 'Pick Coach or Nutritionist',
+                    desc: '১৬+ সার্টিফায়েড ট্রেইনার ও ৬+ নিউট্রিশনিস্টের প্রোফাইল, রিভিউ ও প্যাকেজ তুলনা করুন।',
+                  },
+                  {
+                    step: '02',
+                    title: 'Choose Group or 1-on-1',
+                    desc: 'বাজেট অনুযায়ী সাশ্রয়ী Group Call Program অথবা ব্যক্তিগত One-to-One Session বুক করুন।',
+                  },
+                  {
+                    step: '03',
+                    title: 'Track Diet & Order Gear',
+                    desc: 'কাস্টম ডায়েট চার্ট জেনারেট করুন, ভিডিও ওয়ার্কআউট ফলো করুন এবং Store থেকে প্রোডাক্ট নিন।',
+                  },
+                ].map((item) => (
+                  <div key={item.step} className="p-6 rounded-2xl bg-[#08090C] border border-white/10 space-y-2.5">
+                    <span className="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-[#C6FF00]/15 text-[#C6FF00]">
+                      STEP {item.step}
+                    </span>
+                    <h3 className="text-lg font-bold text-white">{item.title}</h3>
+                    <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">{item.desc}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* Group Call vs One-to-One Comparison */}
+            <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div className="rounded-3xl bg-[#111827] border border-[#00F0FF]/30 p-7 space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-[#00F0FF]/15 text-[#00F0FF]">
+                    <Users className="w-3.5 h-3.5" /> Group Call Program
+                  </span>
+                  <span className="text-xs text-slate-400">Best Value</span>
+                </div>
+                <h3 className="text-2xl font-extrabold text-white">Community Energy & Live Sessions</h3>
+                <ul className="space-y-2.5 text-sm text-slate-300">
+                  {[
+                    'Weekly live interactive group calls with certified experts',
+                    'Structured workout & meal PDF templates included',
+                    'Peer accountability group for steady motivation',
+                  ].map((pt) => (
+                    <li key={pt} className="flex items-center gap-2.5">
+                      <Check className="w-4 h-4 text-[#00F0FF] shrink-0" /> {pt}
+                    </li>
+                  ))}
+                </ul>
+                <button
+                  onClick={() => navigate('experts')}
+                  className="mt-2 px-5 py-2.5 rounded-xl bg-[#00F0FF] text-[#08090C] font-extrabold text-xs hover:scale-[1.02] transition-all"
+                >
+                  Browse Group Programs
+                </button>
+              </div>
+
+              <div className="rounded-3xl bg-[#111827] border border-[#C6FF00]/40 p-7 space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-[#C6FF00]/15 text-[#C6FF00]">
+                    <Video className="w-3.5 h-3.5" /> One-to-One Session
+                  </span>
+                  <span className="text-xs text-slate-400">Fastest Results</span>
+                </div>
+                <h3 className="text-2xl font-extrabold text-white">Private Coaching & Form Audit</h3>
+                <ul className="space-y-2.5 text-sm text-slate-300">
+                  {[
+                    'Dedicated private video check-ins & real-time form feedback',
+                    'Custom macro cycling, injury mods & blood-report sync',
+                    'Direct priority messaging with your assigned coach',
+                  ].map((pt) => (
+                    <li key={pt} className="flex items-center gap-2.5">
+                      <Check className="w-4 h-4 text-[#C6FF00] shrink-0" /> {pt}
+                    </li>
+                  ))}
+                </ul>
+                <button
+                  onClick={() => navigate('experts')}
+                  className="mt-2 px-5 py-2.5 rounded-xl bg-[#C6FF00] text-[#08090C] font-extrabold text-xs hover:scale-[1.02] transition-all"
+                >
+                  Book 1-on-1 Coaching
+                </button>
+              </div>
+            </section>
+
+            {/* Workout Videos Preview on Home */}
+            <section className="space-y-6">
+              <div className="flex items-end justify-between gap-4">
+                <div>
+                  <h2 className="text-2xl sm:text-3xl font-extrabold text-white">Guided Workout Videos</h2>
+                  <p className="text-sm text-slate-400 mt-1">বাড়িতে বা জিমে ফলো করার মতো কিউরেটেড ভিডিও সেশন।</p>
+                </div>
+                <button
+                  onClick={() => navigate('workouts')}
+                  className="text-sm font-bold text-[#00F0FF] hover:underline flex items-center gap-1 shrink-0"
+                >
+                  All Videos <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                {WORKOUT_VIDEOS.slice(0, 3).map((vid) => (
+                  <div
+                    key={vid.id}
+                    onClick={() => setActiveVideo(vid)}
+                    className="group cursor-pointer rounded-2xl overflow-hidden bg-[#111827] border border-white/10 hover:border-[#00F0FF]/60 transition-all"
+                  >
+                    <div className="relative h-44 overflow-hidden">
+                      <img
+                        src={vid.thumbnail}
+                        alt={vid.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                      <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+                        <div className="w-12 h-12 rounded-full bg-[#C6FF00] text-[#08090C] flex items-center justify-center shadow-xl group-hover:scale-110 transition-transform">
+                          <Play className="w-5 h-5 fill-current ml-0.5" />
+                        </div>
+                      </div>
+                      <span className="absolute bottom-2.5 right-2.5 text-[11px] font-bold px-2 py-0.5 rounded bg-black/75 text-white">
+                        {vid.duration}
+                      </span>
+                    </div>
+                    <div className="p-4 space-y-1">
+                      <div className="text-[11px] font-bold text-[#00F0FF]">{vid.category} • {vid.level}</div>
+                      <h3 className="font-bold text-white text-sm group-hover:text-[#C6FF00] transition-colors">{vid.title}</h3>
+                      <p className="text-xs text-slate-400">Coach: {vid.coach}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* Real Transformations */}
+            <section className="space-y-6">
+              <div>
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-white">Client Transformations</h2>
+                <p className="text-sm text-slate-400 mt-1">বাংলাদেশজুড়ে আমাদের মেম্বারদের বাস্তব ফলাফল।</p>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                {TRANSFORMATIONS.map((tr) => (
+                  <div key={tr.name} className="rounded-2xl bg-[#111827] border border-white/10 p-5 flex flex-col justify-between gap-4">
+                    <div className="space-y-3">
+                      <div className="flex items-center gap-3.5">
+                        <SmartImage
+                          src={tr.image}
+                          alt={tr.name}
+                          fallbackText={getInitials(tr.name)}
+                          className="w-14 h-14 rounded-2xl shrink-0 border border-[#C6FF00]/40"
+                        />
+                        <div>
+                          <h3 className="font-bold text-white text-sm">{tr.name}</h3>
+                          <p className="text-[11px] text-slate-400">{tr.city}</p>
+                          <span className="inline-block mt-1 text-[11px] font-bold px-2 py-0.5 rounded bg-[#C6FF00]/15 text-[#C6FF00]">
+                            {tr.result}
+                          </span>
+                        </div>
+                      </div>
+                      <p className="text-xs text-slate-300 leading-relaxed">“{tr.quote}”</p>
+                    </div>
+                    <div className="text-[11px] text-slate-400 pt-3 border-t border-white/10">{tr.coach}</div>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* Bottom Feedback, Contact Us & Dhaka Map Section */}
+            <section className="rounded-3xl bg-[#111827]/90 border border-white/10 p-6 sm:p-10 space-y-8">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-white/10 pb-5">
+                <div>
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-[#C6FF00]/15 text-[#C6FF00] mb-2">
+                    <MessageSquare className="w-3.5 h-3.5" /> Feedback & Support
+                  </span>
+                  <h2 className="text-2xl sm:text-3xl font-extrabold text-white">Feedback, Contact & Dhaka Hub</h2>
+                  <p className="text-xs sm:text-sm text-slate-400 mt-1">
+                    আপনার মতামত দিন—সরাসরি Google Sheet-এ সেভ হবে। সরাসরি যোগাযোগ করুন অথবা ম্যাপে আমাদের লোকেশন দেখুন।
+                  </p>
+                </div>
+                {!settings.sheetWebhookUrl && (
+                  <button
+                    onClick={() => setEditingHero(true)}
+                    className="text-xs font-bold px-3.5 py-2 rounded-xl bg-amber-400/15 border border-amber-400/40 text-amber-200 hover:bg-amber-400/25 transition-colors shrink-0"
+                  >
+                    Connect Google Sheet URL
+                  </button>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                {/* Feedback Form */}
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    if (!feedbackForm.name.trim() || !feedbackForm.message.trim()) {
+                      showToast('নাম এবং ফিডব্যাক লিখুন।', 'error');
+                      return;
+                    }
+                    const res = await sendToGoogleSheet({
+                      type: 'feedback',
+                      name: feedbackForm.name.trim(),
+                      contact: feedbackForm.phoneOrEmail.trim(),
+                      rating: feedbackForm.rating,
+                      message: feedbackForm.message.trim(),
+                    });
+                    setFeedbackForm({ name: '', phoneOrEmail: '', rating: 5, message: '' });
+                    showToast(
+                      res.synced
+                        ? 'ধন্যবাদ! আপনার ফিডব্যাক Google Sheet-এ সেভ হয়েছে।'
+                        : 'ফিডব্যাক সেভ হয়েছে! (Sheet URL যুক্ত করলে লাইভ সিঙ্ক হবে)'
+                    );
+                  }}
+                  className="lg:col-span-5 rounded-2xl bg-[#08090C] border border-white/10 p-5 sm:p-6 space-y-4"
+                >
+                  <h3 className="font-extrabold text-base text-white">Send Your Feedback</h3>
+                  <input
+                    value={feedbackForm.name}
+                    onChange={(e) => setFeedbackForm({ ...feedbackForm, name: e.target.value })}
+                    placeholder="Your Name (আপনার নাম)"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-white/15 text-sm text-white placeholder:text-slate-500"
+                  />
+                  <input
+                    value={feedbackForm.phoneOrEmail}
+                    onChange={(e) => setFeedbackForm({ ...feedbackForm, phoneOrEmail: e.target.value })}
+                    placeholder="Phone or Email (ঐচ্ছিক)"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-white/15 text-sm text-white placeholder:text-slate-500"
+                  />
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs text-slate-400">Rating:</span>
+                    <div className="flex items-center gap-1">
+                      {[1, 2, 3, 4, 5].map((num) => (
+                        <button
+                          type="button"
+                          key={num}
+                          onClick={() => setFeedbackForm({ ...feedbackForm, rating: num })}
+                          className={`p-1.5 rounded-lg border ${
+                            feedbackForm.rating >= num
+                              ? 'bg-amber-400/15 border-amber-400/50 text-amber-400'
+                              : 'bg-white/5 border-white/10 text-slate-500'
+                          }`}
+                        >
+                          <Star className={`w-4 h-4 ${feedbackForm.rating >= num ? 'fill-amber-400' : ''}`} />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <textarea
+                    rows={3}
+                    value={feedbackForm.message}
+                    onChange={(e) => setFeedbackForm({ ...feedbackForm, message: e.target.value })}
+                    placeholder="Write your feedback or suggestion..."
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-white/15 text-sm text-white placeholder:text-slate-500"
+                  />
+                  <button
+                    type="submit"
+                    disabled={submittingSheet}
+                    className="w-full py-3 rounded-xl bg-[#C6FF00] text-[#08090C] font-extrabold text-sm hover:scale-[1.01] transition-all flex items-center justify-center gap-2 disabled:opacity-60"
+                  >
+                    <Send className="w-4 h-4" /> {submittingSheet ? 'Saving...' : 'Submit Feedback'}
+                  </button>
+                </form>
+
+                {/* Contact Us & Social Links */}
+                <div className="lg:col-span-3 rounded-2xl bg-[#08090C] border border-white/10 p-5 sm:p-6 flex flex-col justify-between gap-5">
+                  <div className="space-y-4">
+                    <h3 className="font-extrabold text-base text-white">Contact Us</h3>
+                    <div className="space-y-3 text-xs text-slate-300">
+                      <div className="flex items-start gap-2.5">
+                        <MapPin className="w-4 h-4 text-[#C6FF00] shrink-0 mt-0.5" />
+                        <span>{settings.contactAddress}</span>
+                      </div>
+                      <div className="flex items-center gap-2.5">
+                        <Phone className="w-4 h-4 text-[#00F0FF] shrink-0" />
+                        <span>{settings.contactPhone}</span>
+                      </div>
+                      <div className="flex items-center gap-2.5">
+                        <Mail className="w-4 h-4 text-emerald-400 shrink-0" />
+                        <span>{settings.contactEmail}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2.5 pt-4 border-t border-white/10">
+                    <div className="text-xs font-bold text-slate-400 flex items-center gap-1.5">
+                      <Globe className="w-3.5 h-3.5 text-[#00F0FF]" /> Social Links
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 text-xs font-bold">
+                      <a
+                        href={settings.socials?.facebook || 'https://facebook.com'}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="px-3 py-2 rounded-xl bg-white/5 border border-white/10 hover:border-[#00F0FF]/50 text-center text-white"
+                      >
+                        Facebook
+                      </a>
+                      <a
+                        href={settings.socials?.instagram || 'https://instagram.com'}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="px-3 py-2 rounded-xl bg-white/5 border border-white/10 hover:border-[#C6FF00]/50 text-center text-white"
+                      >
+                        Instagram
+                      </a>
+                      <a
+                        href={settings.socials?.youtube || 'https://youtube.com'}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="px-3 py-2 rounded-xl bg-white/5 border border-white/10 hover:border-rose-400/50 text-center text-white"
+                      >
+                        YouTube
+                      </a>
+                      <a
+                        href={settings.socials?.whatsapp || 'https://whatsapp.com'}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="px-3 py-2 rounded-xl bg-white/5 border border-white/10 hover:border-emerald-400/50 text-center text-white"
+                      >
+                        WhatsApp
+                      </a>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setPolicyModalOpen(true)}
+                      className="w-full mt-2 px-3 py-2 rounded-xl bg-white/5 border border-white/10 hover:border-[#C6FF00]/40 text-[11px] font-bold text-slate-200 transition-colors"
+                    >
+                      Policies & Medical Disclaimer (EN / BN)
+                    </button>
+                  </div>
+                </div>
+
+                {/* Embedded Dhaka, Bangladesh Map */}
+                <div className="lg:col-span-4 rounded-2xl overflow-hidden border border-white/10 bg-[#08090C] min-h-[280px] flex flex-col">
+                  <div className="px-4 py-2.5 border-b border-white/10 flex items-center justify-between text-xs">
+                    <span className="font-bold text-white flex items-center gap-1.5">
+                      <MapPin className="w-3.5 h-3.5 text-[#C6FF00]" /> Dhaka, Bangladesh Map
+                    </span>
+                    <span className="text-slate-400">Live Embed</span>
+                  </div>
+                  <iframe
+                    title="Dhaka Bangladesh Map"
+                    src="https://www.openstreetmap.org/export/embed.html?bbox=90.33%2C23.70%2C90.48%2C23.86&layer=mapnik&marker=23.7808%2C90.4071"
+                    className="w-full flex-1 min-h-[240px] border-0"
+                    loading="lazy"
+                  />
+                </div>
+              </div>
+            </section>
+          </div>
+        )}
+
+        {/* ================= VIEW: EXPERTS DIRECTORY ================= */}
+        {activeView === 'experts' && (
+          <div className="space-y-10 animate-fade-up">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+              <div>
+                <h1 className="text-3xl sm:text-4xl font-extrabold text-white">Certified Experts</h1>
+                <p className="text-slate-400 text-sm mt-1">
+                  {trainerCount} জন সার্টিফায়েড ট্রেইনার ও {nutritionistCount} জন নিউট্রিশনিস্ট — সুসংগঠিত সেকশন ও সর্টিংসহ।
+                </p>
+              </div>
+              {editMode && (
+                <button
+                  onClick={() =>
+                    setEditingExpert({
+                      id: `exp_${Date.now()}`,
+                      name: '',
+                      type: 'trainer',
+                      title: 'Certified Coach',
+                      certs: ['ACE-CPT'],
+                      rating: 5.0,
+                      reviewsCount: 1,
+                      experience: '3 yrs',
+                      groupPrice: 1499,
+                      oneOnOnePrice: 4999,
+                      accent: 'from-[#C6FF00] to-[#00F0FF]',
+                      image: TRAINER_IMAGES.t1,
+                      bio: '',
+                      packages: [
+                        { name: 'Group Call Plan', duration: '4 Weeks', price: 1499, features: ['Live Group Calls', 'Workout PDF'] },
+                        { name: '1-on-1 Coaching', duration: '8 Weeks', price: 4999, features: ['Private Video Check-in', 'Custom Plan'] },
+                      ],
+                      reviews: [],
+                    })
+                  }
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#C6FF00] text-[#08090C] font-extrabold text-xs"
+                >
+                  <Plus className="w-4 h-4" /> Add Expert
+                </button>
+              )}
+            </div>
+
+            {/* Filter, Search & Sort */}
+            <div className="flex flex-col sm:flex-row gap-3">
+              <div className="flex items-center gap-1.5 bg-white/5 p-1 rounded-2xl border border-white/10">
+                {[
+                  { id: 'all', label: `All (${experts.length})` },
+                  { id: 'trainer', label: `Trainers (${trainerCount})` },
+                  { id: 'nutritionist', label: `Nutritionists (${nutritionistCount})` },
+                ].map((f) => (
+                  <button
+                    key={f.id}
+                    onClick={() => setExpertFilter(f.id)}
+                    className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+                      expertFilter === f.id ? 'bg-[#C6FF00] text-[#08090C]' : 'text-slate-300 hover:text-white'
+                    }`}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
+              <div className="relative flex-1">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  value={expertSearch}
+                  onChange={(e) => setExpertSearch(e.target.value)}
+                  placeholder="Search by name, specialty, or certification..."
+                  className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-[#111827] border border-white/10 text-sm text-white placeholder:text-slate-500"
+                />
+              </div>
+              <div className="flex items-center gap-2 bg-[#111827] border border-white/10 rounded-2xl px-3">
+                <ArrowUpDown className="w-4 h-4 text-slate-400" />
+                <select
+                  value={expertSort}
+                  onChange={(e) => setExpertSort(e.target.value)}
+                  className="bg-transparent py-2.5 text-xs font-bold text-white focus:outline-none"
+                >
+                  <option value="rating" className="bg-[#111827]">Top Rated</option>
+                  <option value="experience" className="bg-[#111827]">Most Experienced</option>
+                  <option value="priceLow" className="bg-[#111827]">Price: Low to High</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Sectioned Trainers & Nutritionists */}
+            {['trainer', 'nutritionist']
+              .filter((role) => expertFilter === 'all' || expertFilter === role)
+              .map((role) => {
+                const group = filteredExperts.filter((e) => e.type === role);
+                if (group.length === 0) return null;
+                return (
+                  <section key={role} className="space-y-4">
+                    <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
+                      <h2 className="text-xl font-extrabold text-white flex items-center gap-2">
+                        {role === 'trainer' ? (
+                          <Dumbbell className="w-5 h-5 text-[#C6FF00]" />
+                        ) : (
+                          <Apple className="w-5 h-5 text-[#00F0FF]" />
+                        )}
+                        {role === 'trainer' ? 'Certified Trainers' : 'Certified Nutritionists'}
+                      </h2>
+                      <span className="text-xs font-bold text-slate-400">{group.length} available</span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                      {group.map((ex, idx) => (
+                        <div
+                          key={ex.id}
+                          onClick={() => openExpertProfile(ex.id)}
+                          style={{ animationDelay: `${(idx % 8) * 45}ms` }}
+                          className="group cursor-pointer overflow-hidden rounded-2xl bg-[#111827]/90 border border-white/10 hover:border-[#C6FF00]/60 transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between animate-fade-up"
+                        >
+                          <div>
+                            <div className="relative h-48 overflow-hidden">
+                              <SmartImage
+                                src={ex.image || TRAINER_IMAGES[ex.id]}
+                                alt={ex.name}
+                                fallbackText={getInitials(ex.name)}
+                                fallbackGradient={ex.accent}
+                                className="w-full h-full group-hover:scale-110 transition-transform duration-500"
+                              />
+                              <div className="absolute inset-0 bg-gradient-to-t from-[#111827] via-transparent to-transparent" />
+                              <span
+                                className={`absolute top-3 right-3 text-[10px] font-extrabold px-2.5 py-1 rounded-full ${
+                                  ex.type === 'trainer' ? 'bg-[#C6FF00] text-[#08090C]' : 'bg-[#00F0FF] text-[#08090C]'
+                                }`}
+                              >
+                                {ex.experience}
+                              </span>
+                            </div>
+                            <div className="p-5 pt-2">
+                              <h3 className="font-bold text-white text-base group-hover:text-[#C6FF00] transition-colors">
+                                {ex.name}
+                              </h3>
+                              <p className="text-xs text-slate-400 mt-0.5 line-clamp-1">{ex.title}</p>
+                              <div className="flex flex-wrap gap-1 mt-2.5">
+                                {ex.certs.map((c) => (
+                                  <span key={c} className="text-[10px] px-2 py-0.5 rounded bg-white/5 text-slate-300 border border-white/10">
+                                    {c}
+                                  </span>
+                                ))}
+                              </div>
+                              <div className="flex items-center gap-1 text-amber-400 text-xs font-bold mt-3">
+                                <Star className="w-3.5 h-3.5 fill-amber-400" /> {ex.rating}{' '}
+                                <span className="text-slate-500 font-normal">({ex.reviewsCount})</span>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="px-5 pb-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs">
+                            <div>
+                              <div className="text-slate-400">Group: <strong className="text-white">৳{ex.groupPrice}</strong></div>
+                              <div className="text-slate-400">1-on-1: <strong className="text-[#C6FF00]">৳{ex.oneOnOnePrice}</strong></div>
+                            </div>
+                            {editMode ? (
+                              <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                                <button
+                                  onClick={() => setEditingExpert({ ...ex })}
+                                  className="p-2 rounded-lg bg-amber-400/20 text-amber-300 hover:bg-amber-400/30"
+                                >
+                                  <Edit3 className="w-3.5 h-3.5" />
+                                </button>
+                                <button
+                                  onClick={() => deleteExpert(ex.id)}
+                                  className="p-2 rounded-lg bg-rose-500/20 text-rose-300 hover:bg-rose-500/30"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            ) : (
+                              <span className="font-bold text-[#C6FF00] flex items-center gap-0.5">
+                                Open <ChevronRight className="w-3.5 h-3.5" />
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                );
+              })}
+          </div>
+        )}
+
+        {/* ================= VIEW: EXPERT DETAIL PAGE ================= */}
+        {activeView === 'expert-detail' && selectedExpert && (
+          <div className="space-y-8 animate-fade-up">
+            <button
+              onClick={() => navigate('experts')}
+              className="inline-flex items-center gap-2 text-sm font-bold text-slate-300 hover:text-[#C6FF00]"
+            >
+              <ArrowLeft className="w-4 h-4" /> Back to All Experts
+            </button>
+
+            <div className="rounded-3xl bg-[#111827] border border-white/10 p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-3 gap-8">
+              <div className="lg:col-span-2 space-y-6">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-5">
+                  <SmartImage
+                    src={selectedExpert.image || TRAINER_IMAGES[selectedExpert.id]}
+                    alt={selectedExpert.name}
+                    fallbackText={getInitials(selectedExpert.name)}
+                    fallbackGradient={selectedExpert.accent}
+                    className="w-24 h-24 rounded-3xl shrink-0 border-2 border-[#C6FF00]/40 shadow-xl"
+                  />
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#C6FF00]/15 text-[#C6FF00] uppercase">
+                        {selectedExpert.type}
+                      </span>
+                      <span className="text-xs text-slate-400 flex items-center gap-1">
+                        <Award className="w-3.5 h-3.5 text-[#00F0FF]" /> {selectedExpert.experience} experience
+                      </span>
+                    </div>
+                    <h1 className="text-2xl sm:text-4xl font-extrabold text-white mt-1">{selectedExpert.name}</h1>
+                    <p className="text-slate-400 text-sm">{selectedExpert.title}</p>
+                    <div className="flex items-center gap-2 mt-2 text-amber-400 text-sm font-bold">
+                      <Star className="w-4 h-4 fill-amber-400" /> {selectedExpert.rating} ({selectedExpert.reviewsCount} verified reviews)
+                    </div>
+                  </div>
+                </div>
+
+                <p className="text-slate-300 text-sm sm:text-base leading-relaxed">{selectedExpert.bio}</p>
+
+                <div className="flex flex-wrap gap-2">
+                  {selectedExpert.certs.map((c) => (
+                    <span key={c} className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-slate-200">
+                      <ShieldCheck className="w-3.5 h-3.5 text-[#C6FF00]" /> {c}
+                    </span>
+                  ))}
+                </div>
+
+                {/* Packages */}
+                <div className="space-y-3 pt-2">
+                  <h2 className="text-lg font-bold text-white">Package Details</h2>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {selectedExpert.packages.map((pkg, i) => (
+                      <div key={i} className="p-5 rounded-2xl bg-[#08090C] border border-white/10 space-y-3">
+                        <div className="flex items-center justify-between">
+                          <h3 className="font-bold text-white">{pkg.name}</h3>
+                          <span className="text-xs px-2.5 py-0.5 rounded-full bg-white/10 text-slate-300">{pkg.duration}</span>
+                        </div>
+                        <div className="text-2xl font-extrabold text-[#C6FF00]">৳{pkg.price}</div>
+                        <ul className="space-y-1.5 text-xs text-slate-300">
+                          {pkg.features.map((f, idx) => (
+                            <li key={idx} className="flex items-center gap-2">
+                              <CheckCircle2 className="w-3.5 h-3.5 text-[#00F0FF] shrink-0" /> {f}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Previous Service Feedback */}
+                <div className="space-y-3 pt-2">
+                  <h2 className="text-lg font-bold text-white">Previous Service Feedback</h2>
+                  <div className="space-y-3">
+                    {selectedExpert.reviews.map((rev, i) => (
+                      <div key={i} className="p-4 rounded-2xl bg-[#08090C] border border-white/10">
+                        <div className="flex items-center justify-between mb-1.5">
+                          <span className="font-bold text-sm text-white">{rev.client}</span>
+                          <div className="flex items-center gap-0.5 text-amber-400">
+                            {Array.from({ length: rev.rating }).map((_, k) => (
+                              <Star key={k} className="w-3.5 h-3.5 fill-amber-400" />
+                            ))}
+                          </div>
+                        </div>
+                        <p className="text-xs text-slate-300 leading-relaxed">“{rev.text}”</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Session Booking Card: Group Call vs One-to-One */}
+              <div className="space-y-4">
+                <div className="p-6 rounded-3xl bg-[#08090C] border border-[#C6FF00]/30 space-y-5 sticky top-24">
+                  <h3 className="text-lg font-extrabold text-white">Choose Your Session</h3>
+
+                  <div className="p-4 rounded-2xl bg-[#111827] border border-white/10 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="font-bold text-sm text-white flex items-center gap-2">
+                        <Users className="w-4 h-4 text-[#00F0FF]" /> Group Call Program
+                      </span>
+                      <span className="font-extrabold text-[#00F0FF]">৳{selectedExpert.groupPrice}</span>
+                    </div>
+                    <p className="text-xs text-slate-400">Live weekly group coaching, Q&A, and community support.</p>
+                    <button
+                      onClick={() => setBookingModal({ expert: selectedExpert, sessionType: 'group' })}
+                      className="w-full py-2.5 rounded-xl bg-[#00F0FF] text-[#08090C] font-extrabold text-xs hover:opacity-95 transition-all"
+                    >
+                      Book Group Call
+                    </button>
+                  </div>
+
+                  <div className="p-4 rounded-2xl bg-[#111827] border border-[#C6FF00]/40 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="font-bold text-sm text-white flex items-center gap-2">
+                        <Video className="w-4 h-4 text-[#C6FF00]" /> One-to-One Session
+                      </span>
+                      <span className="font-extrabold text-[#C6FF00]">৳{selectedExpert.oneOnOnePrice}</span>
+                    </div>
+                    <p className="text-xs text-slate-400">Private 1-on-1 video calls, form audit & custom plan.</p>
+                    <button
+                      onClick={() => setBookingModal({ expert: selectedExpert, sessionType: 'oneOnOne' })}
+                      className="w-full py-2.5 rounded-xl bg-[#C6FF00] text-[#08090C] font-extrabold text-xs hover:opacity-95 transition-all"
+                    >
+                      Book 1-on-1 Session
+                    </button>
+                  </div>
+
+                  <div className="text-[11px] text-slate-400 flex items-center gap-2 pt-1">
+                    <Calendar className="w-3.5 h-3.5 text-[#C6FF00]" /> Flexible slots in Dhaka time (GMT+6)
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ================= VIEW: WORKOUT VIDEOS LIBRARY ================= */}
+        {activeView === 'workouts' && (
+          <div className="space-y-8 animate-fade-up">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+              <div>
+                <h1 className="text-3xl sm:text-4xl font-extrabold text-white">Workout Video Library</h1>
+                <p className="text-slate-400 text-sm mt-1">
+                  বাড়ি বা জিমের জন্য কিউরেটেড ভিডিও সেশন—ক্যাটাগরি ফিল্টার করুন এবং প্লেয়ার ওপেন করুন।
+                </p>
+              </div>
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+                {workoutCategories.map((cat) => (
+                  <button
+                    key={cat}
+                    onClick={() => setWorkoutCategory(cat)}
+                    className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
+                      workoutCategory === cat
+                        ? 'bg-[#00F0FF] text-[#08090C]'
+                        : 'bg-white/5 text-slate-300 border border-white/10 hover:text-white'
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredVideos.map((vid) => (
+                <div
+                  key={vid.id}
+                  onClick={() => setActiveVideo(vid)}
+                  className="group cursor-pointer rounded-2xl overflow-hidden bg-[#111827] border border-white/10 hover:border-[#C6FF00]/60 transition-all flex flex-col justify-between"
+                >
+                  <div>
+                    <div className="relative h-48 overflow-hidden">
+                      <img
+                        src={vid.thumbnail}
+                        alt={vid.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                      <div className="absolute inset-0 bg-black/35 flex items-center justify-center">
+                        <div className="w-13 h-13 rounded-full bg-[#C6FF00] text-[#08090C] flex items-center justify-center shadow-xl group-hover:scale-110 transition-transform">
+                          <Play className="w-5 h-5 fill-current ml-0.5" />
+                        </div>
+                      </div>
+                      <span className="absolute top-3 left-3 text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-[#08090C]/85 text-[#00F0FF]">
+                        {vid.category}
+                      </span>
+                      <span className="absolute bottom-3 right-3 text-[11px] font-bold px-2 py-0.5 rounded bg-black/80 text-white">
+                        {vid.duration}
+                      </span>
+                    </div>
+                    <div className="p-5 space-y-2">
+                      <div className="flex items-center justify-between text-[11px] text-slate-400">
+                        <span>{vid.level}</span>
+                        <span>{vid.views} views</span>
+                      </div>
+                      <h3 className="font-bold text-white text-base group-hover:text-[#C6FF00] transition-colors">
+                        {vid.title}
+                      </h3>
+                      <p className="text-xs text-slate-400 leading-relaxed">{vid.summary}</p>
+                    </div>
+                  </div>
+                  <div className="px-5 pb-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs">
+                    <span className="text-slate-300">Coach: <strong className="text-white">{vid.coach}</strong></span>
+                    <span className="font-bold text-[#C6FF00] flex items-center gap-1">
+                      <Play className="w-3.5 h-3.5" /> Watch
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* ================= VIEW: PERSONALIZED DIET PLAN ================= */}
+        {activeView === 'diet' && (
+          <div className="space-y-8 animate-fade-up">
+            <div className="relative overflow-hidden rounded-3xl border border-white/10 p-6 sm:p-8">
+              <img
+                src={DIET_BANNER_IMAGE}
+                alt="Healthy Meal Prep"
+                className="absolute inset-0 w-full h-full object-cover opacity-25"
+              />
+              <div className="absolute inset-0 bg-gradient-to-r from-[#08090C] via-[#08090C]/90 to-[#08090C]/60" />
+              <div className="relative max-w-2xl">
+                <h1 className="text-3xl sm:text-4xl font-extrabold text-white">Personalized Diet Plan Generator</h1>
+                <p className="text-slate-300 text-sm mt-1">
+                  আপনার Age, Height, Weight, Gender, Activity ও Goal দিন — সাথে সাথে BMI, ক্যালোরি ও বাংলাদেশি মিল প্ল্যান তৈরি হবে।
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <form
+                onSubmit={handleGenerateDiet}
+                className="lg:col-span-5 p-6 rounded-3xl bg-[#111827] border border-white/10 space-y-4 h-fit"
+              >
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="text-xs text-slate-400 block mb-1">Age (Years)</label>
+                    <input
+                      type="number"
+                      value={dietInput.age}
+                      onChange={(e) => setDietInput({ ...dietInput, age: e.target.value })}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#08090C] border border-white/15 text-sm text-white"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs text-slate-400 block mb-1">Gender</label>
+                    <select
+                      value={dietInput.gender}
+                      onChange={(e) => setDietInput({ ...dietInput, gender: e.target.value })}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#08090C] border border-white/15 text-sm text-white"
+                    >
+                      <option value="male">Male</option>
+                      <option value="female">Female</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="text-xs text-slate-400 block mb-1">Height (cm)</label>
+                    <input
+                      type="number"
+                      value={dietInput.height}
+                      onChange={(e) => setDietInput({ ...dietInput, height: e.target.value })}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#08090C] border border-white/15 text-sm text-white"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs text-slate-400 block mb-1">Weight (kg)</label>
+                    <input
+                      type="number"
+                      value={dietInput.weight}
+                      onChange={(e) => setDietInput({ ...dietInput, weight: e.target.value })}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#08090C] border border-white/15 text-sm text-white"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-xs text-slate-400 block mb-1">Activity Level</label>
+                  <select
+                    value={dietInput.activity}
+                    onChange={(e) => setDietInput({ ...dietInput, activity: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#08090C] border border-white/15 text-sm text-white"
+                  >
+                    <option value="sedentary">Sedentary (Desk Job)</option>
+                    <option value="light">Lightly Active (1-3 days/wk)</option>
+                    <option value="moderate">Moderately Active (3-5 days/wk)</option>
+                    <option value="active">Very Active (6-7 days/wk)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="text-xs text-slate-400 block mb-1">Goal</label>
+                  <select
+                    value={dietInput.goal}
+                    onChange={(e) => setDietInput({ ...dietInput, goal: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#08090C] border border-white/15 text-sm text-white"
+                  >
+                    <option value="loss">Fat Loss (ওজন কমানো)</option>
+                    <option value="maintain">Maintain & Tone (ফিট থাকা)</option>
+                    <option value="gain">Muscle Gain (ওজন ও মাসল বাড়ানো)</option>
+                  </select>
+                </div>
+
+                <button
+                  type="submit"
+                  className="w-full py-3.5 rounded-2xl bg-[#C6FF00] text-[#08090C] font-extrabold text-sm hover:scale-[1.01] transition-all flex items-center justify-center gap-2"
+                >
+                  <Activity className="w-4 h-4" /> Generate My Diet Plan
+                </button>
+              </form>
+
+              <div className="lg:col-span-7">
+                {!generatedDiet ? (
+                  <div className="h-full min-h-[320px] rounded-3xl bg-[#111827]/60 border border-dashed border-white/15 flex flex-col items-center justify-center p-8 text-center">
+                    <Apple className="w-12 h-12 text-[#00F0FF] mb-3 opacity-80" />
+                    <h3 className="font-bold text-lg text-white">Your Custom Diet Plan Will Appear Here</h3>
+                    <p className="text-xs text-slate-400 max-w-sm mt-1">
+                      বাম পাশের ফর্মটি পূরণ করে “Generate My Diet Plan” বাটনে ক্লিক করুন।
+                    </p>
+                  </div>
+                ) : (
+                  <div className="p-6 rounded-3xl bg-[#111827] border border-white/10 space-y-5 animate-scale-in">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <h2 className="text-xl font-extrabold text-white">Your Daily Nutrition Blueprint</h2>
+                        <p className="text-xs text-slate-400">
+                          BMI: <strong className="text-white">{generatedDiet.bmi}</strong> ({generatedDiet.bmiLabel})
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button
+                          onClick={copyDietPlan}
+                          className="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold flex items-center gap-1.5"
+                        >
+                          <Copy className="w-3.5 h-3.5" /> Copy
+                        </button>
+                        <button
+                          onClick={() => window.print()}
+                          className="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold flex items-center gap-1.5"
+                        >
+                          <Printer className="w-3.5 h-3.5" /> Print
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                      <div className="p-3.5 rounded-2xl bg-[#08090C] border border-[#C6FF00]/30">
+                        <div className="text-[11px] text-slate-400">Daily Target</div>
+                        <div className="text-xl font-extrabold text-[#C6FF00]">{generatedDiet.tdee} kcal</div>
+                      </div>
+                      <div className="p-3.5 rounded-2xl bg-[#08090C] border border-white/10">
+                        <div className="text-[11px] text-slate-400">Protein</div>
+                        <div className="text-xl font-extrabold text-white">{generatedDiet.protein}g</div>
+                      </div>
+                      <div className="p-3.5 rounded-2xl bg-[#08090C] border border-white/10">
+                        <div className="text-[11px] text-slate-400">Carbs</div>
+                        <div className="text-xl font-extrabold text-white">{generatedDiet.carbs}g</div>
+                      </div>
+                      <div className="p-3.5 rounded-2xl bg-[#08090C] border border-white/10">
+                        <div className="text-[11px] text-slate-400">Healthy Fats</div>
+                        <div className="text-xl font-extrabold text-white">{generatedDiet.fats}g</div>
+                      </div>
+                    </div>
+
+                    <div className="space-y-3">
+                      {generatedDiet.meals.map((m, idx) => (
+                        <div
+                          key={idx}
+                          className="p-4 rounded-2xl bg-[#08090C] border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                        >
+                          <div className="flex items-center gap-3.5">
+                            <SmartImage
+                              src={MEAL_IMAGES[idx % MEAL_IMAGES.length]}
+                              alt={m.slot}
+                              fallbackText="Meal"
+                              fallbackGradient="from-[#00F0FF] to-[#C6FF00]"
+                              className="w-14 h-14 rounded-xl shrink-0"
+                            />
+                            <div>
+                              <div className="font-bold text-sm text-white">
+                                {m.slot} <span className="text-xs text-[#00F0FF] font-normal">({m.time})</span>
+                              </div>
+                              <div className="text-xs text-slate-300 mt-0.5">{m.items}</div>
+                            </div>
+                          </div>
+                          <span className="text-xs font-bold px-3 py-1 rounded-full bg-[#C6FF00]/15 text-[#C6FF00] shrink-0">
+                            ~{m.calories} kcal
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ================= VIEW: STORE ================= */}
+        {activeView === 'store' && (
+          <div className="space-y-8 animate-fade-up">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+              <div>
+                <h1 className="text-3xl sm:text-4xl font-extrabold text-white">VoltFit Store</h1>
+                <p className="text-slate-400 text-sm mt-1">
+                  হেলদি ফুড, সাপ্লিমেন্ট ও জিম ইকুইপমেন্ট — ক্যাটাগরি, সার্চ ও সর্টিংসহ সরাসরি অর্ডার করুন।
+                </p>
+              </div>
+              {editMode && (
+                <button
+                  onClick={() =>
+                    setEditingProduct({
+                      id: `pr_${Date.now()}`,
+                      name: '',
+                      category: 'Healthy Food',
+                      price: 990,
+                      oldPrice: 1200,
+                      badge: 'New',
+                      desc: '',
+                      image: PRODUCT_IMAGES.pr1,
+                    })
+                  }
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#C6FF00] text-[#08090C] font-extrabold text-xs"
+                >
+                  <Plus className="w-4 h-4" /> Add Product
+                </button>
+              )}
+            </div>
+
+            {/* Categories, Search & Sort */}
+            <div className="flex flex-col lg:flex-row gap-3">
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+                {storeCategories.map((cat) => (
+                  <button
+                    key={cat}
+                    onClick={() => setStoreCategory(cat)}
+                    className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
+                      storeCategory === cat
+                        ? 'bg-[#C6FF00] text-[#08090C]'
+                        : 'bg-white/5 text-slate-300 border border-white/10 hover:text-white'
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+              <div className="flex flex-1 gap-3">
+                <div className="relative flex-1">
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    value={storeSearch}
+                    onChange={(e) => setStoreSearch(e.target.value)}
+                    placeholder="Search supplements, oats, dumbbells..."
+                    className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#111827] border border-white/10 text-sm text-white placeholder:text-slate-500"
+                  />
+                </div>
+                <div className="flex items-center gap-2 bg-[#111827] border border-white/10 rounded-xl px-3">
+                  <Layers className="w-4 h-4 text-slate-400" />
+                  <select
+                    value={storeSort}
+                    onChange={(e) => setStoreSort(e.target.value)}
+                    className="bg-transparent py-2 text-xs font-bold text-white focus:outline-none"
+                  >
+                    <option value="featured" className="bg-[#111827]">Featured</option>
+                    <option value="priceLow" className="bg-[#111827]">Price: Low to High</option>
+                    <option value="priceHigh" className="bg-[#111827]">Price: High to Low</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {filteredProducts.map((p, idx) => (
+                <div
+                  key={p.id}
+                  style={{ animationDelay: `${(idx % 8) * 45}ms` }}
+                  className="group overflow-hidden rounded-2xl bg-[#111827]/90 border border-white/10 hover:border-[#00F0FF]/50 transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between animate-fade-up"
+                >
+                  <div>
+                    <div className="relative h-44 overflow-hidden bg-[#08090C]">
+                      <SmartImage
+                        src={p.image || PRODUCT_IMAGES[p.id]}
+                        alt={p.name}
+                        fallbackText="VF"
+                        fallbackGradient="from-[#00F0FF] to-[#C6FF00]"
+                        className="w-full h-full group-hover:scale-110 transition-transform duration-500"
+                      />
+                      <span className="absolute top-3 left-3 text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-[#08090C]/85 text-[#C6FF00] border border-[#C6FF00]/30">
+                        {p.badge || p.category}
+                      </span>
+                    </div>
+                    <div className="p-5 pt-4 space-y-2">
+                      <div className="text-[11px] font-bold text-[#00F0FF]">{p.category}</div>
+                      <h3 className="font-bold text-white text-base">{p.name}</h3>
+                      <p className="text-xs text-slate-400 leading-relaxed">{p.desc}</p>
+                    </div>
+                  </div>
+                  <div className="px-5 pb-5 pt-3 border-t border-white/10 flex items-center justify-between gap-2">
+                    <div>
+                      <div className="text-lg font-extrabold text-[#C6FF00]">৳{p.price}</div>
+                      {p.oldPrice && (
+                        <div className="text-[11px] text-slate-500 line-through">৳{p.oldPrice}</div>
+                      )}
+                    </div>
+                    {editMode ? (
+                      <div className="flex items-center gap-1">
+                        <button
+                          onClick={() => setEditingProduct({ ...p })}
+                          className="p-2 rounded-lg bg-amber-400/20 text-amber-300"
+                        >
+                          <Edit3 className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          onClick={() => deleteProduct(p.id)}
+                          className="p-2 rounded-lg bg-rose-500/20 text-rose-300"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        onClick={() => addToCart(p)}
+                        className="px-4 py-2 rounded-xl bg-[#C6FF00] text-[#08090C] font-extrabold text-xs hover:scale-105 transition-transform"
+                      >
+                        Add to Cart
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </main>
+
+      {/* ================= VIDEO PLAYER MODAL ================= */}
+      {activeVideo && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+          <div className="w-full max-w-2xl rounded-3xl bg-[#111827] border border-white/15 overflow-hidden animate-scale-in">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-white/10">
+              <div>
+                <h3 className="font-extrabold text-white text-sm sm:text-base">{activeVideo.title}</h3>
+                <p className="text-xs text-slate-400">Coach: {activeVideo.coach} • {activeVideo.duration}</p>
+              </div>
+              <button onClick={() => setActiveVideo(null)} className="p-1.5 rounded-lg hover:bg-white/10">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="bg-black">
+              <video
+                src={activeVideo.videoUrl}
+                poster={activeVideo.thumbnail}
+                controls
+                autoPlay
+                className="w-full max-h-[420px] object-contain"
+              />
+            </div>
+            <div className="p-5 text-xs text-slate-300">{activeVideo.summary}</div>
+          </div>
+        </div>
+      )}
+
+      {/* ================= CART DRAWER ================= */}
+      {cartOpen && (
+        <div className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-sm">
+          <div className="w-full max-w-md bg-[#111827] border-l border-white/10 h-full flex flex-col justify-between p-6 animate-slide-right">
+            <div className="space-y-4 overflow-y-auto">
+              <div className="flex items-center justify-between border-b border-white/10 pb-4">
+                <h3 className="font-extrabold text-lg text-white">Your Cart ({cartCount})</h3>
+                <button onClick={() => setCartOpen(false)} className="p-1.5 rounded-lg hover:bg-white/10">
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {cart.length === 0 ? (
+                <p className="text-sm text-slate-400 py-12 text-center">আপনার কার্ট খালি। Store থেকে প্রোডাক্ট যোগ করুন।</p>
+              ) : (
+                cart.map((item) => (
+                  <div key={item.id} className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-[#08090C] border border-white/10">
+                    <SmartImage
+                      src={item.image || PRODUCT_IMAGES[item.id]}
+                      alt={item.name}
+                      fallbackText="VF"
+                      className="w-12 h-12 rounded-xl shrink-0"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="font-bold text-sm text-white truncate">{item.name}</div>
+                      <div className="text-xs text-[#C6FF00]">৳{item.price * item.qty}</div>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <button onClick={() => updateCartQty(item.id, -1)} className="p-1.5 rounded-lg bg-white/10">
+                        <Minus className="w-3.5 h-3.5" />
+                      </button>
+                      <span className="text-xs font-bold w-5 text-center">{item.qty}</span>
+                      <button onClick={() => updateCartQty(item.id, 1)} className="p-1.5 rounded-lg bg-white/10">
+                        <Plus className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+
+            {cart.length > 0 && (
+              <div className="border-t border-white/10 pt-4 space-y-3">
+                <div className="flex items-center justify-between text-base font-extrabold">
+                  <span>Total</span>
+                  <span className="text-[#C6FF00]">৳{cartTotal}</span>
+                </div>
+                <button
+                  onClick={() => setCheckoutOpen(true)}
+                  className="w-full py-3.5 rounded-2xl bg-[#C6FF00] text-[#08090C] font-extrabold text-sm"
+                >
+                  Proceed to Order
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* ================= CHECKOUT MODAL ================= */}
+      {checkoutOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-3xl bg-[#111827] border border-white/15 p-6 space-y-4 animate-scale-in">
+            <div className="flex items-center justify-between">
+              <h3 className="font-extrabold text-lg text-white">Order Checkout</h3>
+              <button onClick={() => setCheckoutOpen(false)}><X className="w-5 h-5" /></button>
+            </div>
+            <input
+              value={checkoutForm.name}
+              onChange={(e) => setCheckoutForm({ ...checkoutForm, name: e.target.value })}
+              placeholder="Full Name"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#08090C] border border-white/15 text-sm text-white"
+            />
+            <input
+              value={checkoutForm.phone}
+              onChange={(e) => setCheckoutForm({ ...checkoutForm, phone: e.target.value })}
+              placeholder="Phone Number (01XXXXXXXXX)"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#08090C] border border-white/15 text-sm text-white"
+            />
+            <textarea
+              value={checkoutForm.address}
+              onChange={(e) => setCheckoutForm({ ...checkoutForm, address: e.target.value })}
+              placeholder="Delivery Address (Dhaka / Outside Dhaka)"
+              rows={2}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#08090C] border border-white/15 text-sm text-white"
+            />
+            <select
+              value={checkoutForm.payment}
+              onChange={(e) => setCheckoutForm({ ...checkoutForm, payment: e.target.value })}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#08090C] border border-white/15 text-sm text-white"
+            >
+              <option>Cash on Delivery</option>
+              <option>bKash / Nagad</option>
+            </select>
+            <button
+              onClick={async () => {
+                await sendToGoogleSheet({
+                  type: 'store_order',
+                  name: checkoutForm.name.trim(),
+                  phone: checkoutForm.phone.trim(),
+                  address: checkoutForm.address.trim(),
+                  payment: checkoutForm.payment,
+                  total: cartTotal,
+                  items: cart.map((i) => `${i.name} x${i.qty}`).join(', '),
+                });
+                setCart([]);
+                setCheckoutForm({ name: '', phone: '', address: '', payment: 'Cash on Delivery' });
+                setCheckoutOpen(false);
+                setCartOpen(false);
+                showToast('অর্ডার কনফার্ম হয়েছে এবং Google Sheet-এ পাঠানো হয়েছে!');
+              }}
+              className="w-full py-3 rounded-xl bg-[#C6FF00] text-[#08090C] font-extrabold text-sm"
+            >
+              Confirm Order (৳{cartTotal})
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* ================= BOOKING MODAL ================= */}
+      {bookingModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-3xl bg-[#111827] border border-white/15 p-6 space-y-4 animate-scale-in">
+            <div className="flex items-center justify-between">
+              <h3 className="font-extrabold text-lg text-white">
+                {bookingModal.sessionType === 'group' ? 'Book Group Call' : 'Book 1-on-1 Session'}
+              </h3>
+              <button onClick={() => setBookingModal(null)}><X className="w-5 h-5" /></button>
+            </div>
+            <p className="text-xs text-slate-400">
+              Coach: <strong className="text-white">{bookingModal.expert.name}</strong> — Fee:{' '}
+              <strong className="text-[#C6FF00]">
+                ৳{bookingModal.sessionType === 'group' ? bookingModal.expert.groupPrice : bookingModal.expert.oneOnOnePrice}
+              </strong>
+            </p>
+            <input
+              value={bookingForm.name}
+              onChange={(e) => setBookingForm({ ...bookingForm, name: e.target.value })}
+              placeholder="Your Name"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#08090C] border border-white/15 text-sm text-white"
+            />
+            <input
+              value={bookingForm.phone}
+              onChange={(e) => setBookingForm({ ...bookingForm, phone: e.target.value })}
+              placeholder="Phone / WhatsApp"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#08090C] border border-white/15 text-sm text-white"
+            />
+            <select
+              value={bookingForm.preferredTime}
+              onChange={(e) => setBookingForm({ ...bookingForm, preferredTime: e.target.value })}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#08090C] border border-white/15 text-sm text-white"
+            >
+              <option>Morning (7 AM - 10 AM)</option>
+              <option>Afternoon (3 PM - 6 PM)</option>
+              <option>Evening (7 PM - 10 PM)</option>
+            </select>
+            <button
+              onClick={async () => {
+                const fee =
+                  bookingModal.sessionType === 'group'
+                    ? bookingModal.expert.groupPrice
+                    : bookingModal.expert.oneOnOnePrice;
+                await sendToGoogleSheet({
+                  type: 'booking',
+                  expertId: bookingModal.expert.id,
+                  expertName: bookingModal.expert.name,
+                  expertRole: bookingModal.expert.type,
+                  sessionType: bookingModal.sessionType,
+                  fee,
+                  clientName: bookingForm.name.trim(),
+                  clientPhone: bookingForm.phone.trim(),
+                  preferredTime: bookingForm.preferredTime,
+                });
+                setBookingModal(null);
+                setBookingForm({ name: '', phone: '', preferredTime: 'Evening (7 PM - 10 PM)', note: '' });
+                showToast('বুকিং রিকোয়েস্ট Google Sheet-এ সেভ হয়েছে!');
+              }}
+              className="w-full py-3 rounded-xl bg-[#C6FF00] text-[#08090C] font-extrabold text-sm"
+            >
+              Confirm Booking
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* ================= EDIT HERO MODAL ================= */}
+      {editingHero && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-3xl bg-[#111827] border border-white/15 p-6 space-y-4 animate-scale-in">
+            <div className="flex items-center justify-between">
+              <h3 className="font-extrabold text-lg text-white">Edit Brand, Hero & Sheet</h3>
+              <button onClick={() => setEditingHero(false)}><X className="w-5 h-5" /></button>
+            </div>
+            <input
+              value={settings.brandName}
+              onChange={(e) => setSettings({ ...settings, brandName: e.target.value })}
+              placeholder="Brand Name"
+              className="w-full px-3 py-2 rounded-xl bg-[#08090C] border border-white/15 text-sm text-white"
+            />
+            <input
+              value={settings.heroTitle}
+              onChange={(e) => setSettings({ ...settings, heroTitle: e.target.value })}
+              placeholder="Hero Headline"
+              className="w-full px-3 py-2 rounded-xl bg-[#08090C] border border-white/15 text-sm text-white"
+            />
+            <textarea
+              value={settings.heroSubtitle}
+              onChange={(e) => setSettings({ ...settings, heroSubtitle: e.target.value })}
+              placeholder="Hero Subtitle"
+              rows={2}
+              className="w-full px-3 py-2 rounded-xl bg-[#08090C] border border-white/15 text-sm text-white"
+            />
+            <input
+              value={settings.sheetWebhookUrl || ''}
+              onChange={(e) => setSettings({ ...settings, sheetWebhookUrl: e.target.value })}
+              placeholder="Google Apps Script Web App URL (https://script.google.com/...)"
+              className="w-full px-3 py-2 rounded-xl bg-[#08090C] border border-[#00F0FF]/40 text-sm text-white"
+            />
+            <input
+              value={settings.contactPhone || ''}
+              onChange={(e) => setSettings({ ...settings, contactPhone: e.target.value })}
+              placeholder="Contact Phone"
+              className="w-full px-3 py-2 rounded-xl bg-[#08090C] border border-white/15 text-sm text-white"
+            />
+            <input
+              value={settings.contactEmail || ''}
+              onChange={(e) => setSettings({ ...settings, contactEmail: e.target.value })}
+              placeholder="Contact Email"
+              className="w-full px-3 py-2 rounded-xl bg-[#08090C] border border-white/15 text-sm text-white"
+            />
+            <div className="pt-2 border-t border-white/10 space-y-2">
+              <div className="text-xs font-bold text-[#00F0FF]">Shared Supabase CMS (Optional)</div>
+              <input
+                value={supabaseConfig.url}
+                onChange={(e) => {
+                  const next = { ...supabaseConfig, url: e.target.value };
+                  setSupabaseConfig(next);
+                  localStorage.setItem('voltfit_supabase_cfg', JSON.stringify(next));
+                }}
+                placeholder="Supabase Project URL"
+                className="w-full px-3 py-2 rounded-xl bg-[#08090C] border border-white/15 text-xs text-white"
+              />
+              <input
+                value={supabaseConfig.anonKey}
+                onChange={(e) => {
+                  const next = { ...supabaseConfig, anonKey: e.target.value };
+                  setSupabaseConfig(next);
+                  localStorage.setItem('voltfit_supabase_cfg', JSON.stringify(next));
+                }}
+                placeholder="Supabase Anon Key"
+                className="w-full px-3 py-2 rounded-xl bg-[#08090C] border border-white/15 text-xs text-white"
+              />
+              <input
+                type="password"
+                value={supabaseConfig.accessToken}
+                onChange={(e) => {
+                  const next = { ...supabaseConfig, accessToken: e.target.value };
+                  setSupabaseConfig(next);
+                  localStorage.setItem('voltfit_supabase_cfg', JSON.stringify(next));
+                }}
+                placeholder="Admin Access Token (for Publish)"
+                className="w-full px-3 py-2 rounded-xl bg-[#08090C] border border-white/15 text-xs text-white"
+              />
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={loadSharedCms}
+                  className="py-2 rounded-xl bg-white/10 text-white font-bold text-xs hover:bg-white/15"
+                >
+                  Load Shared CMS
+                </button>
+                <button
+                  type="button"
+                  onClick={publishSharedCms}
+                  className="py-2 rounded-xl bg-[#00F0FF] text-[#08090C] font-extrabold text-xs"
+                >
+                  Publish CMS
+                </button>
+              </div>
+            </div>
+            <button
+              onClick={() => {
+                setEditingHero(false);
+                showToast('Hero ও Google Sheet সেটিংস আপডেট হয়েছে!');
+              }}
+              className="w-full py-2.5 rounded-xl bg-[#C6FF00] text-[#08090C] font-extrabold text-sm"
+            >
+              Save Changes
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* ================= POLICIES & DISCLAIMER MODAL ================= */}
+      {policyModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+          <div className="w-full max-w-xl rounded-3xl bg-[#111827] border border-white/15 p-6 space-y-4 animate-scale-in max-h-[85vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+              <h3 className="font-extrabold text-lg text-white">Policies & Medical Disclaimer</h3>
+              <button onClick={() => setPolicyModalOpen(false)} className="p-1.5 rounded-lg hover:bg-white/10">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="space-y-3 text-xs sm:text-sm text-slate-300 leading-relaxed">
+              <div className="p-4 rounded-2xl bg-[#08090C] border border-white/10 space-y-1.5">
+                <div className="font-bold text-[#C6FF00]">Medical & Nutrition Disclaimer</div>
+                <p>
+                  Diet plans generated by the calculator are educational estimates, not medical prescriptions. Consult a registered physician or dietitian if you have PCOS, diabetes, heart conditions, or injuries.
+                </p>
+                <p className="text-slate-400 text-xs">
+                  বাংলা: ক্যালকুলেটরের ডায়েট প্ল্যান শুধুমাত্র প্রাথমিক ধারণার জন্য। ডায়াবেটিস, পিসিওএস বা হার্টের সমস্যা থাকলে ডাক্তারের পরামর্শ নিন।
+                </p>
+              </div>
+              <div className="p-4 rounded-2xl bg-[#08090C] border border-white/10 space-y-1">
+                <div className="font-bold text-[#00F0FF]">Refund & Session Rescheduling</div>
+                <p>
+                  Group call slots are non-refundable once started; 1-on-1 sessions can be rescheduled with 12+ hours notice.
+                </p>
+              </div>
+              <div className="p-4 rounded-2xl bg-[#08090C] border border-white/10 space-y-1">
+                <div className="font-bold text-emerald-400">Store Delivery & Returns</div>
+                <p>
+                  Dhaka delivery takes 1–3 business days; outside Dhaka 3–5 days. Sealed supplements/equipment qualify for return/exchange only if damaged or incorrect on arrival.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ================= SHEET LOG MODAL ================= */}
+      {sheetLogsOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+          <div className="w-full max-w-2xl rounded-3xl bg-[#111827] border border-white/15 p-6 space-y-4 animate-scale-in max-h-[85vh] flex flex-col">
+            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+              <div>
+                <h3 className="font-extrabold text-lg text-white">Bookings, Orders & Feedback Log</h3>
+                <p className="text-xs text-slate-400">
+                  Program booking ও Store order একসাথে <strong className="text-[#C6FF00]">All_Records</strong> ট্যাবে পাঠানো হচ্ছে।
+                </p>
+              </div>
+              <button onClick={() => setSheetLogsOpen(false)} className="p-1.5 rounded-lg hover:bg-white/10">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="overflow-y-auto space-y-2.5 pr-1">
+              {sheetLogs.length === 0 ? (
+                <p className="text-sm text-slate-400 text-center py-8">এখনো কোনো booking বা order লগ হয়নি।</p>
+              ) : (
+                sheetLogs.map((entry, idx) => (
+                  <div key={idx} className="p-3.5 rounded-2xl bg-[#08090C] border border-white/10 text-xs space-y-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-extrabold text-[#C6FF00] uppercase">
+                        {entry.type} → {entry.sheetTab || 'All_Records'}
+                      </span>
+                      <span className="text-slate-500">{new Date(entry.timestamp).toLocaleString()}</span>
+                    </div>
+                    <div className="text-white font-semibold">
+                      {entry.name || entry.clientName || 'Client'} • {entry.phone || entry.clientPhone || entry.contact || ''}
+                    </div>
+                    <div className="text-slate-300">
+                      {entry.type === 'booking' &&
+                        `Coach: ${entry.expertName} (${entry.sessionType}) — ৳${entry.fee} (${entry.preferredTime})`}
+                      {entry.type === 'store_order' &&
+                        `Order: ${entry.items} — Total ৳${entry.total} (${entry.address})`}
+                      {entry.type === 'feedback' && `Rating ${entry.rating}/5: ${entry.message}`}
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ================= EDIT EXPERT MODAL ================= */}
+      {editingExpert && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-3xl bg-[#111827] border border-white/15 p-6 space-y-3 animate-scale-in">
+            <div className="flex items-center justify-between">
+              <h3 className="font-extrabold text-lg text-white">Edit Expert</h3>
+              <button onClick={() => setEditingExpert(null)}><X className="w-5 h-5" /></button>
+            </div>
+            <input
+              value={editingExpert.name}
+              onChange={(e) => setEditingExpert({ ...editingExpert, name: e.target.value })}
+              placeholder="Name"
+              className="w-full px-3 py-2 rounded-xl bg-[#08090C] border border-white/15 text-sm text-white"
+            />
+            <input
+              value={editingExpert.title}
+              onChange={(e) => setEditingExpert({ ...editingExpert, title: e.target.value })}
+              placeholder="Title / Role"
+              className="w-full px-3 py-2 rounded-xl bg-[#08090C] border border-white/15 text-sm text-white"
+            />
+            <input
+              value={editingExpert.image || ''}
+              onChange={(e) => setEditingExpert({ ...editingExpert, image: e.target.value })}
+              placeholder="Photo URL (https://...)"
+              className="w-full px-3 py-2 rounded-xl bg-[#08090C] border border-white/15 text-sm text-white"
+            />
+            <textarea
+              value={editingExpert.bio}
+              onChange={(e) => setEditingExpert({ ...editingExpert, bio: e.target.value })}
+              placeholder="Short Bio"
+              rows={2}
+              className="w-full px-3 py-2 rounded-xl bg-[#08090C] border border-white/15 text-sm text-white"
+            />
+            <div className="grid grid-cols-2 gap-3">
+              <input
+                type="number"
+                value={editingExpert.groupPrice}
+                onChange={(e) => setEditingExpert({ ...editingExpert, groupPrice: Number(e.target.value) })}
+                placeholder="Group Price"
+                className="w-full px-3 py-2 rounded-xl bg-[#08090C] border border-white/15 text-sm text-white"
+              />
+              <input
+                type="number"
+                value={editingExpert.oneOnOnePrice}
+                onChange={(e) => setEditingExpert({ ...editingExpert, oneOnOnePrice: Number(e.target.value) })}
+                placeholder="1-on-1 Price"
+                className="w-full px-3 py-2 rounded-xl bg-[#08090C] border border-white/15 text-sm text-white"
+              />
+            </div>
+            <button
+              onClick={saveExpert}
+              className="w-full py-2.5 rounded-xl bg-[#C6FF00] text-[#08090C] font-extrabold text-sm"
+            >
+              Save Expert
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* ================= EDIT PRODUCT MODAL ================= */}
+      {editingProduct && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-3xl bg-[#111827] border border-white/15 p-6 space-y-3 animate-scale-in">
+            <div className="flex items-center justify-between">
+              <h3 className="font-extrabold text-lg text-white">Edit Product</h3>
+              <button onClick={() => setEditingProduct(null)}><X className="w-5 h-5" /></button>
+            </div>
+            <input
+              value={editingProduct.name}
+              onChange={(e) => setEditingProduct({ ...editingProduct, name: e.target.value })}
+              placeholder="Product Name"
+              className="w-full px-3 py-2 rounded-xl bg-[#08090C] border border-white/15 text-sm text-white"
+            />
+            <input
+              value={editingProduct.image || ''}
+              onChange={(e) => setEditingProduct({ ...editingProduct, image: e.target.value })}
+              placeholder="Product Photo URL (https://...)"
+              className="w-full px-3 py-2 rounded-xl bg-[#08090C] border border-white/15 text-sm text-white"
+            />
+            <select
+              value={editingProduct.category}
+              onChange={(e) => setEditingProduct({ ...editingProduct, category: e.target.value })}
+              className="w-full px-3 py-2 rounded-xl bg-[#08090C] border border-white/15 text-sm text-white"
+            >
+              <option>Healthy Food</option>
+              <option>Supplements</option>
+              <option>Fitness Equipment</option>
+              <option>Accessories</option>
+            </select>
+            <input
+              type="number"
+              value={editingProduct.price}
+              onChange={(e) => setEditingProduct({ ...editingProduct, price: Number(e.target.value) })}
+              placeholder="Price (৳)"
+              className="w-full px-3 py-2 rounded-xl bg-[#08090C] border border-white/15 text-sm text-white"
+            />
+            <button
+              onClick={saveProduct}
+              className="w-full py-2.5 rounded-xl bg-[#C6FF00] text-[#08090C] font-extrabold text-sm"
+            >
+              Save Product
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
